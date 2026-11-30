@@ -2041,3 +2041,31 @@ body.ds-v2 .ds-exact-row { margin-top: 6px; font-family: Arial, Helvetica, sans-
 body.ds-v2 .ds-exact-hint { color: #666; }
 body.ds-search-theme .ds-exact-row { color: var(--dsp-text); }
 body.ds-search-theme .ds-exact-hint { color: var(--dsp-muted); }
+
+/* ---- Results / View Cart / View (Selected): locked table header ------------
+   The table scrolls inside its own box (at most one screen high) and the
+   header row stays at the top of that box while the rows scroll under it.
+   Every search template. Phones (≤ 720px) keep the stacked card layout.
+   ------------------------------------------------------------------------- */
+@media (min-width: 721px) {
+    body .results-table-wrap {
+        max-height: calc(100vh - 120px);
+        max-height: calc(100dvh - 120px);
+        overflow-x: hidden;   /* columns are fitted to the width (results_fit.js) */
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+    body .results-table-wrap table.results-table thead th {
+        position: sticky;
+        top: 0;
+        z-index: 3;
+    }
+    /* Classic (Theme Settings): the header colour may be see-through — give
+       the locked row a solid background so rows don't show through it */
+    body:not(.rs-v2):not(.pz):not(.lx):not(.sp) .results-table-wrap table.results-table thead th {
+        background-color: #f4f4f4;
+        background-image: linear-gradient(var(--table-head-bg, transparent), var(--table-head-bg, transparent));
+    }
+    /* Spectrum grid view: cards, no table header — no inner scroll box */
+    body.sp.sp-grid .results-table-wrap { max-height: none; }
+}

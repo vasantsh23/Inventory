@@ -816,9 +816,15 @@ function render_header_buttons(string $linkClass = ''): string
 {
     $html = '';
     foreach (get_header_buttons() as $b) {
+        // The jewellery shop (/os-jewelry/) is for signed-in users: for a
+        // visitor the button goes to the login page and on to the shop.
+        $href = $b['url'];
+        if (str_contains($href, '/os-jewelry') && function_exists('is_logged_in') && !is_logged_in()) {
+            $href = asset_url('/login.php') . '?next=' . rawurlencode($href);
+        }
         $html .= '<li class="hdr-btn hdr-btn--' . $b['id'] . '"><a'
             . ($linkClass !== '' ? ' class="' . e($linkClass) . '"' : '')
-            . ' href="' . e($b['url']) . '"'
+            . ' href="' . e($href) . '"'
             . ($b['current'] ? ' aria-current="page"' : '')
             . '>' . e($b['label']) . '</a></li>';
     }

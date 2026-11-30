@@ -48,5 +48,8 @@ return [
         'cookie'     => 'IMS_SESSID',  // the main site's login cookie, forwarded for "Signed in as"
         'timeout'    => 3,             // seconds
         'verify_ssl' => true,
+        // Shop pages only for users logged in on the main site (others go to its
+        // login page and come back afterwards). false = open to everyone.
+        'require_login' => true,
     ],
 ];

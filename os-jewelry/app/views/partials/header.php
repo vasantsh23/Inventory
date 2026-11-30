@@ -83,7 +83,7 @@ $embed = !empty($GLOBALS['__chrome_embed']); // rendered for a main-site page
         <?php foreach ($mainNav['nav'] as $item): ?>
           <?php if ($item['jewellery']): ?>
             <div class="mega-wrap">
-              <a href="<?= e($item['url']) ?>" class="has-sub<?= ($item['current'] || !$embed) ? ' is-current' : '' ?>" aria-haspopup="true"><?= e($item['label']) ?> <?= icon('chev-down', 14) ?></a>
+              <a href="<?= e(($mainNav['user'] || !config('main_site.require_login', true)) ? $item['url'] : MainSiteNav::loginUrl($mainNav['login_url'], $item['url'])) ?>" class="has-sub<?= ($item['current'] || !$embed) ? ' is-current' : '' ?>" aria-haspopup="true"><?= e($item['label']) ?> <?= icon('chev-down', 14) ?></a>
               <?= $megaHtml ?>
             </div>
           <?php else: ?>

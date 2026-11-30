@@ -106,4 +106,40 @@ final class MainSiteNav
         $login = (string)($data['login_url'] ?? '/login.php');
         return ['nav' => $nav, 'user' => $user, 'login_url' => $okUrl($login) ? $login : '/login.php'];
     }
+
+    /**
+     * Shop pages only for visitors signed in on the main site: anyone else
+     * is sent to its login page with ?next= this page, so they come back
+     * here after logging in. Not for the shop's own admin (/admin…), the
+     * header/footer service for the main site (/chrome) or the JSON API.
+     * If the main site can't be reached the page is shown (a broken link
+     * between the two must not lock everyone out).
+     */
+    public static function requireLogin(): void
+    {
+        if (!config('main_site.require_login', true)) {
+            return;
+        }
+        $path = Router::currentPath();
+        if ($path === 'chrome' || preg_match('#^(admin|api)(/|$)#', $path)) {
+            return;
+        }
+        $nav = self::get();
+        if ($nav === null || $nav['user'] !== null) {
+            return;
+        }
+        $here = (string)($_SERVER['REQUEST_URI'] ?? '/');
+        if ($here === '' || $here[0] !== '/' || strpos($here, '//') === 0) {
+            $here = base_path() . '/';
+        }
+        header('Cache-Control: no-store');
+        header('Location: ' . self::loginUrl($nav['login_url'], $here), true, 302);
+        exit;
+    }
+
+    /** The main site's login page, returning to $next afterwards. */
+    public static function loginUrl(string $login, string $next): string
+    {
+        return $login . (strpos($login, '?') === false ? '?' : '&') . 'next=' . rawurlencode($next);
+    }
 }

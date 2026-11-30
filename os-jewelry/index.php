@@ -39,6 +39,11 @@ session_start();
 $router = new Router();
 require __DIR__ . '/app/routes.php';
 
+// Jewellery is for signed-in users of the main site: a visitor who is
+// not logged in there goes to its login page, and back here afterwards
+// (config main_site.require_login; see MainSiteNav::requireLogin()).
+MainSiteNav::requireLogin();
+
 try {
     $router->dispatch();
 } catch (Throwable $e) {

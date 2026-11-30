@@ -75,6 +75,10 @@ function site_head_tags(string $template): string
     foreach (Site::familiesUsed($template) as $family) {
         $html .= '<link rel="stylesheet" href="' . e(Site::familyCss($family)) . '">' . "\n";
     }
+    // Contact section + enquiry form in the jewellery shop's colours and
+    // font (Instrument Sans) — after the design CSS so it applies in every design.
+    $html .= '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap">' . "\n"
+           . '<link rel="stylesheet" href="' . e(Site::asset('/assets/site/css/contact-jewel.css')) . '">' . "\n";
     return $html;
 }
 

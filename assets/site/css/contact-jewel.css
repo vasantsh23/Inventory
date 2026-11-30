@@ -1,0 +1,71 @@
+/* ==========================================================================
+   contact-jewel.css — the website's contact section and enquiry form
+   (Contact Us page, and the contact block on any page) in the same colours
+   and font as the jewellery enquiry page (/os-jewelry/enquiry):
+   white page, black text, Instrument Sans, the form in a warm beige card
+   with white rounded fields and a black button.
+   Loaded after the design's own stylesheet by site/bootstrap.php; the
+   #contact / #contact-form ids make these rules win in every design.
+   ========================================================================== */
+#contact {
+    color-scheme: light;   /* native fields and tick boxes in light colours, also in dark designs */
+    --cj-font: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --cj-heading: #111111; --cj-text: #444444; --cj-muted: #888888;
+    --cj-border: #ebebeb; --cj-border-2: #dddddd; --cj-soft: #f7f5f1; --cj-brand: #0B4195;
+    background: #ffffff;
+    color: var(--cj-text);
+    font-family: var(--cj-font);
+}
+#contact :is(h2, h3, .s-title) { font-family: var(--cj-font); color: var(--cj-heading); font-weight: 600; letter-spacing: 0; }
+#contact .s-lead, #contact .s-lead p { color: var(--cj-text); }
+#contact :is(.at-contact__label, .s-contact__label) { color: var(--cj-heading); font-weight: 600; font-size: 13px; letter-spacing: 0; text-transform: none; }
+#contact :is(.at-contact__details, .s-contact__lines) { color: var(--cj-text); }
+#contact :is(.at-contact__details, .s-contact__lines) a { color: var(--cj-heading); border-bottom-color: var(--cj-border-2); }
+#contact .s-contact__icon { color: var(--cj-heading); }
+#contact .s-hours > div { border-color: var(--cj-border); }
+
+/* the form card */
+#contact-form {
+    background: var(--cj-soft);
+    color: var(--cj-heading);
+    border: 0;
+    border-radius: 14px;
+    box-shadow: none;
+    padding: 28px;
+    font-family: var(--cj-font);
+}
+#contact-form .enquiry { display: flex; flex-direction: column; gap: 14px; }
+#contact-form .field { display: flex; flex-direction: column; gap: 5px; margin: 0; }
+#contact-form .field > label {
+    font-family: var(--cj-font); font-size: 13px; font-weight: 600; color: var(--cj-heading);
+    letter-spacing: 0; text-transform: none;
+}
+#contact-form .field .req { color: var(--cj-heading); }
+#contact-form :is(input[type=text], input[type=email], input[type=tel], select, textarea) {
+    width: 100%; box-sizing: border-box;
+    border: 1px solid var(--cj-border-2); border-radius: 8px;
+    padding: 11px 13px; font-family: var(--cj-font); font-size: 15px;
+    background: #ffffff; color: var(--cj-heading); box-shadow: none;
+}
+#contact-form textarea { resize: vertical; min-height: 120px; }
+#contact-form :is(input, select, textarea)::placeholder { color: var(--cj-muted); }
+#contact-form :is(input, select, textarea):focus { outline: none; border-color: var(--cj-heading); }
+#contact-form [aria-invalid="true"] { border-color: #c62828; }
+#contact-form .field__error { color: #c62828; font-size: 13px; margin: 0; }
+#contact-form .check { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; color: var(--cj-text); font-weight: 400; }
+#contact-form input[type=checkbox], #contact-form input[type=radio] { accent-color: var(--cj-brand); width: 18px; height: 18px; margin-top: 2px; }
+#contact-form .enquiry__actions { margin-top: 4px; }
+#contact-form .btn, #contact-form button[type=submit] {
+    display: inline-flex; align-items: center; justify-content: center; width: 100%; height: 51px; padding: 0 25px;
+    background: #000000; color: #ffffff; border: 1px solid #000000; border-radius: 30px;
+    font-family: var(--cj-font); font-size: 15px; font-weight: 600; letter-spacing: 0; text-transform: none;
+    box-shadow: none; cursor: pointer; transition: opacity .2s;
+}
+#contact-form .btn:hover, #contact-form button[type=submit]:hover { opacity: .85; background: #000000; color: #ffffff; }
+#contact-form .form-notice { border-radius: 8px; font-family: var(--cj-font); }
+
+/* designs that put the contact details in a dark panel: white like the rest */
+#contact :is(.s-contact__info, .at-contact__details) { background: transparent; color: var(--cj-text); box-shadow: none; }
+#contact .s-contact__info { padding-left: 0; padding-right: 0; }
+/* plain browser tick box (some designs draw their own dark one) */
+#contact-form .check input[type=checkbox] { appearance: auto !important; -webkit-appearance: checkbox !important; background: #ffffff !important; border: 1px solid var(--cj-border-2); flex: none; }

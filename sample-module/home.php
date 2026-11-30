@@ -7,7 +7,7 @@ require_once __DIR__ . '/includes/sample_auth.php';
 // nobody is signed in these links open the login screen, which then
 // continues to the chosen page.
 $user          = sample_current_user();
-$linkJewellery = sample_member_link('/cat/filter.php');
+$linkJewellery = main_app_url('/os-jewelry/jewellery'); // Diamond Jewellery: os-jewelry folder
 $linkInventory = main_app_url('/inventory.php'); // main app: asks for a login itself, routes Admins to the Admin module
 $linkLogin     = main_app_url('/login.php');
 $linkLogout    = main_app_url('/logout.php');

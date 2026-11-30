@@ -53,7 +53,8 @@ function os_links(): array
         'melees'      => sample_url('/home.php#calibrated-melees'),
         'about'       => sample_url('/home.php#about'),
         'contact'     => sample_url('/home.php#contact'),
-        'jewellery'   => sample_member_link('/cat/filter.php'),
+        // Diamond Jewellery now lives in the os-jewelry folder (web root)
+        'jewellery'   => main_app_url('/os-jewelry/jewellery'),
         // Inventory, cart, login and logout belong to the main inventory app
         // (web root), not the old copy in sample-module/diamond-filter/, which
         // has its own empty SQLite database. The main app asks for a login

@@ -9,6 +9,13 @@
  */
 declare(strict_types=1);
 
+// The shop's footer (os-jewelry) on every page — see includes/osj_chrome.php.
+require_once __DIR__ . '/../osj_chrome.php';
+if (($osjChrome = osj_chrome()) !== null && $osjChrome['footer'] !== '') {
+    echo $osjChrome['footer'], "\n";
+    return;
+}
+
 $setup = $setup ?? (function_exists('get_setup') ? (get_setup() ?? []) : []);
 $footerExtraRight = $footerExtraRight ?? '';
 // Inventory pages (includes/footer.php) show only the copyright line;

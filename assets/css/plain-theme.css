@@ -1,0 +1,42 @@
+/* ==========================================================================
+   plain-theme.css — inventory pages (Diamond Search, Results, View Cart,
+   Diamond Details, login, register …, NOT the Admin module): white
+   background and black text, whatever Theme Settings or the search
+   template say. Loaded last by includes/header.php. Accent colours
+   (buttons, selected options, links) stay as they are.
+   The "html body" selectors beat the theme (:root) and the search
+   templates (body.pz / body.lx / body.sp …).
+   ========================================================================== */
+html body {
+    /* Theme Settings colours used on these pages */
+    --page-bg: #ffffff;  --content-area-bg: #ffffff;  --page-glow-1: transparent;  --page-glow-2: transparent;
+    --text-color: #111111;  --text-muted: #444444;  --text-faint: #666666;  --label-color: #333333;  --hint-color: #666666;
+    --panel-bg: #ffffff;  --panel-border: #e2e2e2;  --panel-border-hover: #b9b9b9;  --surface-subtle: #fafafa;
+    --hero-bg: #ffffff;  --hero-text-color: #333333;  --hero-title-color: #111111;  --login-card-bg: #ffffff;
+    --table-head-bg: #f4f4f4;  --table-head-text: #111111;  --table-text: #111111;  --table-row-border: #e6e6e6;  --table-row-hover: #f3f6fb;
+    --band_color1: #ffffff;  --band_color2: #f6f6f6;
+    --input-bg: #ffffff;  --input-border: #c9c9c9;  --input-text: #111111;  --input-placeholder: #888888;
+    --input-readonly-bg: #f4f4f4;  --input-readonly-text: #555555;
+    --btn-bg: #ffffff;  --btn-border: #c9c9c9;  --btn-text: #111111;
+    --pill-bg: #ffffff;  --pill-border: #c9c9c9;  --pill-text: #111111;  --pill-neutral-bg: #f2f2f2;
+    --filter-tag-bg: #f2f2f2;  --filter-tag-border: #dddddd;
+    --dd-value-color: #333333;  --dd-field-border: #e5e5e5;  --shape-label-color: #333333;  --social-icon-bg: #f2f2f2;
+    --dash-text: #111111;  --shadow-color: rgba(0, 0, 0, 0.12);
+    --success-text: #0a6b4a;  --danger-text: #a1162c;  --warning-text: #8a5a00;  --error-box-text: #a1162c;
+    --footer-bg: #ffffff;  --footer-text: #444444;  --footer-heading: #111111;  --footer-border: #e5e5e5;
+    /* Classic Diamond Search */
+    --dsp-bg: #ffffff;  --dsp-text: #111111;  --dsp-muted: #444444;  --dsp-section-title: #333333;  --dsp-control-text: #111111;
+    background: #ffffff;
+    color: #111111;
+}
+html body .site-content { background: #ffffff; color: #111111; }
+
+/* Search templates: page, cards and text */
+html body.pz { --pz-page: #ffffff; --pz-card: #ffffff; --pz-text: #111111; --pz-muted: #444444; --pz-line: #e2e2e2; --pz-band: #f7f7f7; }
+html body.lx { --lx-page: #ffffff; --lx-card: #ffffff; --lx-ink: #111111; --lx-muted: #444444; --lx-line: #e2e2e2; --lx-band: #f7f7f7; }
+html body.sp { --sp-page: #ffffff; --sp-card: #ffffff; --sp-text: #111111; --sp-muted: #555555; --sp-line: #e2e2e2; --sp-band: #f7f7f7; }
+html body.rs-v2, html body.ds-v2 { --rs-text: #111111; background: #ffffff; color: #111111; }
+
+/* With the shop's footer on every page, the templates' own copyright
+   lines would repeat it. */
+body:has(.osj-chrome) :is(.pz-foot, .lx-foot, .sp-foot) { display: none; }

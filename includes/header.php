@@ -32,6 +32,12 @@ $logoUrl = preg_match('#^https?://#i', $logoPath) ? $logoPath : asset_url($logoP
     <link rel="stylesheet" href="<?= e(asset_url_versioned('/assets/css/style.css')) ?>">
     <?php // Diamond Search / Results / View Cart: colours of the live search template ?>
     <?= !empty($searchTemplatePage) && function_exists('search_template_head_html') ? search_template_head_html() : '' ?>
+    <?php // Inventory pages (not Admin): white background, black text — after
+          // the theme and template colours so it wins over them. ?>
+    <?php $scriptPath = (string)($_SERVER['SCRIPT_NAME'] ?? ''); ?>
+    <?php if (!str_contains($scriptPath, '/modules/admin/') && !str_contains($scriptPath, '/modules/superadmin/')): ?>
+    <link rel="stylesheet" href="<?= e(asset_url_versioned('/assets/css/plain-theme.css')) ?>">
+    <?php endif; ?>
 </head>
 <body<?= !empty($bodyClass) ? ' class="' . e($bodyClass) . '"' : '' ?>>
 <?php require __DIR__ . '/partials/header_bar.php'; ?>

@@ -13,6 +13,9 @@ $footerExtraRight = $footerExtraRight ?? '';
 <?php // A page that shows the copyright line itself (Diamond Search puts it
       // in its blue band) sets $hideFooterBar = true. ?>
 <?php $footerCopyOnly = true; ?>
-<?php if (empty($hideFooterBar)) { require __DIR__ . '/partials/footer_bar.php'; } ?>
+<?php // With the shop's footer (includes/osj_chrome.php) every page shows it,
+      // also those that hide the site's own footer bar.
+      require_once __DIR__ . '/osj_chrome.php'; ?>
+<?php if (empty($hideFooterBar) || osj_chrome() !== null) { require __DIR__ . '/partials/footer_bar.php'; } ?>
 </body>
 </html>

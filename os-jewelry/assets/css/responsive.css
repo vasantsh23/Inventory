@@ -1,0 +1,301 @@
+/* =====================================================================
+   Responsive layer – loaded after style.css and store.css.
+   One consistent set of breakpoints for every storefront page:
+     ≥1441 wide desktop · ≤1440 desktop · ≤1280 laptop · ≤1024 small laptop / tablet landscape
+     ≤900 tablet · ≤767 large phone · ≤480 phone · ≤360 small phone
+   ===================================================================== */
+
+/* ---------- side gutters: the same on every section ---------- */
+:root { --gutter: 86px; }
+.container { padding-left: var(--gutter); padding-right: var(--gutter); }
+@media (max-width: 1440px) { :root { --gutter: 56px; } }
+@media (max-width: 1280px) { :root { --gutter: 40px; } }
+@media (max-width: 1024px) { :root { --gutter: 32px; } }
+@media (max-width: 900px)  { :root { --gutter: 24px; } }
+@media (max-width: 480px)  { :root { --gutter: 16px; } }
+
+/* grid / flex children may shrink below their content width (no sideways scrolling) */
+.product > *, .shop > *, .enq > *, .cat-block > *, .info, .info__sticky, .gallery, .gallery__main { min-width: 0; }
+img, video, canvas { max-width: 100%; }
+
+/* ---------- top bar ---------- */
+@media (max-width: 480px) {
+  .topbar { padding: 8px 0; }
+  .topbar__inner { gap: 12px; }
+  .topbar__gold, .topbar__right { font-size: 11.5px; }
+}
+@media (max-width: 340px) { .topbar__country-name { display: none; } }
+
+/* ---------- header: full menu down to 901px, burger below ---------- */
+@media (max-width: 1024px) and (min-width: 901px) {
+  .header__nav { display: flex; gap: 24px; }
+  .header__burger { display: none; }
+  .mega__cols { column-gap: 18px; }
+  .mega__col + .mega__col { padding-left: 18px; }
+  .mega__inner { padding-top: 24px; padding-bottom: 26px; }
+  .header__nav .mega a.mega__link { font-size: 13.5px; padding: 4px 0; }
+}
+@media (max-width: 900px) {
+  .header__nav { display: none; }
+  .header__burger { display: flex; width: 24px; padding: 10px 0; box-sizing: content-box; }
+  .header__inner { height: 64px; }
+}
+@media (max-width: 480px) {
+  .header__inner { height: 58px; }
+  .header__actions { gap: 8px; }
+}
+.currency__menu { max-width: calc(100vw - 24px); }
+@media (max-width: 480px) {
+  .currency__menu { position: fixed; left: 12px; right: 12px; top: 70px; width: auto; max-width: none; max-height: calc(100vh - 90px); }
+}
+
+/* side contact icons only where there is room */
+@media (max-width: 1024px) { .float-contact { display: none; } }
+
+/* ---------- drawer menu: comfortable touch targets ---------- */
+.drawer__nav--tree details summary { min-height: 50px; }
+.drawer__nav a { min-height: 48px; display: flex; align-items: center; }
+
+/* ---------- page heads & section heads ---------- */
+@media (max-width: 900px) {
+  .page-head { padding: 26px 0 20px; }
+  .page-head h1 { font-size: 30px; }
+  .home-section { padding-top: 56px; padding-bottom: 56px; }
+}
+@media (max-width: 480px) {
+  .page-head { padding: 20px 0 16px; }
+  .page-head h1 { font-size: 26px; }
+  .page-head__intro { font-size: 14.5px; line-height: 1.6; }
+  .section-head { margin-bottom: 24px; }
+  .section-head h2 { font-size: 24px; line-height: 1.25; }
+  .section-head p { font-size: 14.5px; line-height: 1.6; }
+  .home-section { padding-top: 44px; padding-bottom: 44px; }
+}
+
+/* ---------- home: trust bar (2 × 2 on phones) ---------- */
+@media (max-width: 767px) {
+  .trust__inner { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 14px; padding-top: 20px; padding-bottom: 20px; }
+  .trust__inner > div { gap: 10px; align-items: flex-start; }
+  .trust__inner svg { width: 20px; height: 20px; margin-top: 2px; }
+  .trust__inner strong { font-size: 13.5px; line-height: 1.3; }
+  .trust__inner span { font-size: 12.5px; line-height: 1.4; }
+}
+
+/* ---------- category tiles: photo on top, text below (never covers the piece) ---------- */
+.cat-tile { background: #fff; border: 1px solid var(--border); display: flex; flex-direction: column; transition: box-shadow .25s, border-color .25s; }
+.cat-tile:hover { border-color: var(--border-2); box-shadow: 0 10px 26px rgba(0,0,0,.06); }
+.cat-tile__img { aspect-ratio: 1 / 1; background: var(--card-bg); }
+.cat-tile__img img { object-fit: contain; }
+.cat-tile__body { position: static; background: none; backdrop-filter: none; border-radius: 0; padding: 16px 20px 18px; }
+@media (max-width: 767px) {
+  .cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .cat-tile { border-radius: 10px; }
+  .cat-tile__body { padding: 10px 12px 12px; grid-template-columns: 1fr; gap: 0; }
+  .cat-tile__name { font-size: 15px; line-height: 1.3; }
+  .cat-tile__meta { font-size: 12px; line-height: 1.4; }
+  .cat-tile__cta { display: none; }
+}
+
+/* ---------- home: collection tabs scroll sideways on phones ---------- */
+@media (max-width: 767px) {
+  .tabs { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; margin: 0 calc(var(--gutter) * -1) 22px; padding: 2px var(--gutter) 6px;
+          scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs button { flex: 0 0 auto; padding: 8px 16px; font-size: 13.5px; }
+  .coll-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; }
+  .coll-tile__name { font-size: 13.5px; }
+}
+@media (min-width: 768px) and (max-width: 1024px) { .coll-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* ---------- jewellery overview ---------- */
+@media (max-width: 767px) {
+  .cat-block { padding: 26px 0; gap: 16px; }
+  .cat-block__hero { aspect-ratio: 2 / 1; }
+  .cat-block__hero img { object-fit: contain; }
+  .cat-block__head h2 { font-size: 22px; }
+  .cat-block__desc { font-size: 14px; line-height: 1.6; margin-bottom: 16px; }
+  .coll-grid--compact { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; }
+}
+@media (min-width: 768px) and (max-width: 1024px) { .coll-grid--compact { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* ---------- listing pages ---------- */
+@media (max-width: 1024px) { .shop { gap: 0; } }
+@media (max-width: 767px) {
+  .sub-chips { gap: 12px; margin-bottom: 14px; padding-bottom: 10px; justify-content: flex-start; scrollbar-width: none; }
+  .sub-chips::-webkit-scrollbar { display: none; }
+  .sub-chip { width: 84px; }
+  .sub-chip__img { width: 76px; height: 76px; }
+  .sub-chip__name { font-size: 12px; }
+  .toolbar { gap: 10px 12px; }
+  .toolbar__filter { height: 42px; padding: 0 18px; }
+  .toolbar__sort { margin-left: auto; font-size: 13px; }
+  .toolbar__sort select { max-width: 150px; }
+  .toolbar__count { font-size: 13px; }
+}
+@media (max-width: 480px) {
+  .pgrid, .pgrid[data-cols="4"], .pgrid[data-cols="3"], .pgrid--row { gap: 22px 12px; }
+  .pcard__media { margin-bottom: 10px; }
+  .pcard__title { font-size: 13.5px; }
+  .pcard__meta, .pcard__carat { font-size: 11.5px; }
+  .pcard__price { font-size: 14px; }
+  .pcard__check { font-size: 12px; }
+  .pcard__enquire { height: 36px !important; }
+  .pcard__swatches { left: 6px; bottom: 6px; padding: 3px 5px; }
+}
+@media (max-width: 340px) {
+  .pgrid, .pgrid[data-cols="4"], .pgrid[data-cols="3"], .pgrid--row { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- product page ---------- */
+.breadcrumb > div:first-child { min-width: 0; }
+@media (max-width: 900px) {
+  .breadcrumb { padding-top: 14px; padding-bottom: 14px; font-size: 13px; }
+  .breadcrumb > div:first-child { overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+  .breadcrumb > div:first-child::-webkit-scrollbar { display: none; }
+  .breadcrumb__nav { display: none; }
+}
+/* up to tablet landscape: thumbnails under the photo */
+@media (max-width: 1024px) {
+  .gallery { grid-template-columns: minmax(0, 1fr); gap: 12px; top: 80px; }
+  .gallery__thumbs { flex-direction: row; order: 2; overflow-x: auto; scrollbar-width: none; gap: 10px; }
+  .gallery__thumbs::-webkit-scrollbar { display: none; }
+  .thumb { flex: 0 0 auto; }
+}
+/* tablet portrait: still two columns */
+@media (min-width: 768px) and (max-width: 900px) {
+  .product { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; }
+  .gallery { position: sticky; }
+}
+/* quantity + list + compare on one row, the main button below (phones and the narrow tablet column) */
+@media (max-width: 900px) {
+  .buy__row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "qty list compare" "add add add"; gap: 10px; }
+  .buy__row > .qty { grid-area: qty; justify-content: space-between; height: 48px; padding: 0 8px; max-width: 170px; }
+  .buy__row > .qty input { flex: 1; font-size: 16px; }
+  .buy__row > [data-add-enquiry] { grid-area: add; height: 50px; }
+  .buy__row > a.btn-round { grid-area: list; }
+  .buy__row > button.btn-round { grid-area: compare; }
+  .buy__row > .btn-round { width: 48px; height: 48px; }
+}
+/* phones: one column */
+@media (max-width: 767px) {
+  .product { grid-template-columns: minmax(0, 1fr); gap: 20px; padding-bottom: 40px; }
+  .gallery { position: static; }
+  .gallery__zoom { top: 10px; right: 10px; width: 36px; height: 36px; }
+  .info__title { font-size: 22px; margin-bottom: 8px; }
+  .price { font-size: 24px; }
+  .info__price { margin-bottom: 10px; }
+  .swatches { gap: 16px 14px; }
+  .more-options { margin-bottom: 18px; }
+  .more-options__list { gap: 10px; }
+  .pill-select { max-width: none; padding: 12px 16px; }
+  .info__links { gap: 10px 18px; margin-bottom: 18px; padding-bottom: 18px; }
+  .meta li { line-height: 1.8; }
+  .meta li > span:first-child { flex: 0 0 96px; width: 96px; }
+  .delivery__row { padding: 14px 16px; }
+  .btn--buy, .btn--outline { height: 50px; }
+  .products-row { padding-top: 44px; padding-bottom: 20px; }
+  .marquee { padding: 14px 0; }
+  .marquee__track { font-size: 16px; gap: 24px; }
+}
+@media (max-width: 360px) {
+  .swatch, .swatch img { width: 30px; height: 30px; }
+  .swatches { gap: 14px 12px; }
+}
+/* tooltips only for mouse users */
+@media (hover: none) { [data-tooltip]:hover::before { display: none; } }
+
+/* sticky "add to enquiry" bar on phones: photo · title + price · button */
+@media (max-width: 767px) {
+  .sticky-atc__inner { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; grid-template-areas: "img text btn" "img price btn";
+                       column-gap: 12px; row-gap: 0; padding-top: 8px; padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+  .sticky-atc__inner > img { grid-area: img; width: 44px; height: 44px; }
+  .sticky-atc__text { grid-area: text; align-self: end; }
+  .sticky-atc__style { display: none; }
+  .sticky-atc__title { font-size: 13.5px; }
+  .sticky-atc__price { grid-area: price; align-self: start; display: block !important; font-size: 13.5px; }
+  .sticky-atc__inner > .btn { grid-area: btn; padding: 0 18px; height: 42px; font-size: 14px; }
+}
+
+/* modals: bottom sheet on phones */
+@media (max-width: 767px) {
+  .modal { padding: 10px; align-items: flex-end; }
+  .modal__box { padding: 24px 18px 20px; border-radius: 14px; max-height: 88vh; }
+  .modal__box h3 { font-size: 19px; margin-bottom: 14px; padding-right: 30px; }
+  .modal__box--zoom { padding: 0; align-self: center; }
+  .compare th, .compare td { padding: 9px 6px; font-size: 13px; }
+  .compare td img { width: 18px; height: 18px; margin-right: 6px; }
+}
+
+/* ---------- enquiry page ---------- */
+@media (max-width: 1024px) and (min-width: 768px) {
+  .enq__card { padding: 26px; }
+}
+@media (max-width: 767px) {
+  .enq { gap: 24px; padding-bottom: 50px; }
+  .enq__head { flex-wrap: wrap; }
+  .enq__head h2 { font-size: 19px; }
+  .enq-item { grid-template-columns: 80px minmax(0, 1fr); gap: 14px; padding: 18px 0; }
+  .enq-item__opts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: end; }
+  .enq-item__opts .sel:first-child { grid-column: auto; }
+  .enq-item__opts .sel select, .enq-item__opts .sel input, .sel--qty input { width: 100%; min-width: 0; }
+  .enq-item__price { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: baseline; margin-left: 0; }
+  .enq__foot { padding-top: 14px; }
+  .enq__total strong { font-size: 20px; }
+}
+@media (max-width: 400px) {
+  .enq-item { grid-template-columns: 64px minmax(0, 1fr); gap: 12px; }
+  .field--radios { gap: 8px 14px; }
+}
+
+/* ---------- thank-you page ---------- */
+@media (max-width: 767px) {
+  .thanks__inner { padding-top: 40px; padding-bottom: 46px; }
+  .thanks__lead { font-size: 15.5px; }
+  .thanks__ref { padding: 14px 24px; }
+  .steps--plain { margin: 26px auto 22px; }
+  .thanks__cta .btn { width: 100%; }
+}
+
+/* ---------- forms: 16px text so iPhones do not zoom in on focus ---------- */
+@media (max-width: 767px) {
+  .field input[type=text], .field input[type=email], .field input[type=tel], .field select, .field textarea,
+  .form input, .form textarea, .form select, .sel select, .sel input, .enq-item__note input,
+  .facet__search input, .price-range__inputs input, .currency__search input { font-size: 16px; }
+}
+
+/* ---------- the floating enquiry button never covers the footer text ---------- */
+@media (max-width: 767px) {
+  .footer--simple { padding-bottom: 76px; }
+  body.page-product .footer--simple { padding-bottom: 150px; }
+  .enq-fab__btn { height: 48px; }
+  body.has-sticky .enq-fab { bottom: 84px; }
+}
+
+/* ---------- very large screens ---------- */
+@media (min-width: 1600px) {
+  .pgrid:not(.pgrid--row) { gap: 40px 26px; }
+  .page-head h1 { font-size: 38px; }
+}
+
+/* product breadcrumb on phones: show the whole trail (it scrolls sideways) */
+@media (max-width: 900px) { .breadcrumb .current { display: inline; } }
+
+/* category tiles: 3 per row on tablets / small laptops */
+@media (min-width: 768px) and (max-width: 1024px) { .cat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } .cat-tile__body { padding: 12px 14px 14px; } .cat-tile__name { font-size: 16px; } }
+
+/* the mega menu never runs below the screen */
+.mega { max-height: calc(100vh - 120px); overflow-y: auto; overscroll-behavior: contain; }
+
+/* very small phones: smaller logo and currency chip so the header never collides */
+@media (max-width: 374px) {
+  .header .logo img { height: 17px; }
+  .header__inner { grid-template-columns: auto 1fr auto; gap: 10px; }
+  .header .logo { justify-self: center; }
+  .currency__btn { padding: 0 4px 0 3px; }
+  .currency__btn > svg { display: none; }
+  .header__actions { gap: 6px; }
+}
+
+/* currency menu: country flags in the "All currencies" list */
+.currency__flag { width: 26px; height: 20px; flex-shrink: 0; border-radius: 3px; overflow: hidden; display: inline-flex; background: var(--soft); box-shadow: 0 0 0 1px rgba(0,0,0,.08); }
+.currency__flag img { width: 100%; height: 100%; object-fit: cover; }

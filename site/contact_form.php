@@ -110,16 +110,24 @@ function site_contact_handle(string $page): void
     exit;
 }
 
-/** Best-effort e-mail notification; never blocks the enquiry from being saved */
+/**
+ * Best-effort e-mail notification; never blocks the enquiry from being saved.
+ * Sent through Postmark like Registration (includes/mailer.php): sender =
+ * MAIL_FROM_ADDRESS in config/config.php (with the company name as display
+ * name), Reply-To = the visitor. Recipient: Page Content > Site-wide > Form
+ * "Send new enquiries to", else the first e-mail in Site Setup.
+ * If sending fails the reason is written to the PHP error log; the enquiry
+ * is still in Admin > Website > Enquiries.
+ */
 function site_contact_notify(array $d): void
 {
+    require_once __DIR__ . '/../includes/mailer.php';
     $to = trim(Site::global('form', 'notify_email')) ?: primary_email(Site::setup());
-    if (!filter_var($to, FILTER_VALIDATE_EMAIL) || !function_exists('mail')) {
+    if (!filter_var($to, FILTER_VALIDATE_EMAIL)) {
+        error_log('site enquiry mail not sent: no valid recipient (Page Content > Site-wide > Form, or Site Setup emailid1)');
         return;
     }
     $clean = fn (string $s) => trim(preg_replace('/[\r\n\t]+/', ' ', $s));
-    $host = preg_replace('/[^a-z0-9.\-]/i', '', (string) ($_SERVER['HTTP_HOST'] ?? 'localhost'));
-    $host = preg_replace('/^www\./i', '', $host) ?: 'localhost';
     $subject = 'Website enquiry from ' . $clean($d['name']);
     $body = "New enquiry from the website\n\n";
     foreach (site_contact_fields() as $k => [$label]) {
@@ -128,13 +136,11 @@ function site_contact_notify(array $d): void
         }
     }
     $body .= "\nView all enquiries in Admin > Website > Enquiries.\n";
-    $headers = [
-        'From: ' . $clean(Site::company()) . ' <no-reply@' . $host . '>',
-        'Reply-To: ' . $clean($d['email']),
-        'Content-Type: text/plain; charset=UTF-8',
-    ];
     try {
-        @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, implode("\r\n", $headers));
+        $replyTo = filter_var($d['email'], FILTER_VALIDATE_EMAIL) ? $d['email'] : null;
+        if (!send_plain_mail($to, $subject, $body, $clean(Site::company()), $replyTo)) {
+            error_log('site enquiry mail failed: ' . mail_last_error());
+        }
     } catch (Throwable $e) {
         error_log('site enquiry mail failed: ' . $e->getMessage());
     }

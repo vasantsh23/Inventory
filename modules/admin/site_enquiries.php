@@ -1,12 +1,18 @@
 <?php
-/** Website -> Enquiries: messages sent from the website's contact form. */
+/**
+ * Website -> Enquiries: messages sent from the website's contact form, and
+ * (tab "Jewellery") the enquiries sent from the jewellery shop, read from
+ * its own database (includes/osj_enquiries.php).
+ */
 declare(strict_types=1);
 require_once __DIR__ . '/../../site/admin_helpers.php';
+require_once __DIR__ . '/../../includes/osj_enquiries.php';
 
 $ready = site_admin_ready();
 $status = (string) ($_GET['status'] ?? 'new');
 $statuses = ['new' => 'New', 'read' => 'Read', 'archived' => 'Archived', 'all' => 'All'];
-if (!isset($statuses[$status])) {
+$isJewellery = $status === 'jewellery';
+if (!isset($statuses[$status]) && !$isJewellery) {
     $status = 'new';
 }
 
@@ -32,6 +38,10 @@ if ($ready) {
         $counts[$r['status']] = (int) $r['c'];
         $counts['all'] += (int) $r['c'];
     }
+    if ($isJewellery) {
+        $osjProblem = null;
+        $osjRows = osj_enquiries(300, $osjProblem);
+    }
     $sql = 'SELECT * FROM website_enquiries' . ($status !== 'all' ? ' WHERE status = ?' : '') . ' ORDER BY created_at DESC, id DESC LIMIT 500';
     $st = get_db()->prepare($sql);
     $st->execute($status !== 'all' ? [$status] : []);
@@ -39,7 +49,9 @@ if ($ready) {
 }
 
 $pageTitle = 'Website Enquiries';
-$pageSubtitle = 'Messages sent from the contact form on the website. New messages are also emailed when the server can send mail.';
+$pageSubtitle = $isJewellery
+    ? 'Enquiries sent from the jewellery shop (Your enquiry page). Open one in the shop admin to change its status or add notes.'
+    : 'Messages sent from the contact form on the website. New messages are also emailed when the server can send mail.';
 $activeNav = 'site_enquiries';
 require_once __DIR__ . '/../../includes/admin_header.php';
 echo site_admin_css();
@@ -53,7 +65,58 @@ $pages = Site::defaults();
         <?php foreach ($statuses as $k => $l): ?>
             <a class="ts-chip<?= $k === $status ? ' is-active' : '' ?>" href="<?= e(site_admin_url('site_enquiries.php', ['status' => $k])) ?>"><?= e($l) ?> <span><?= $counts[$k] ?></span></a>
         <?php endforeach; ?>
+        <?php $osjCount = osj_enquiry_count(); ?>
+        <a class="ts-chip<?= $isJewellery ? ' is-active' : '' ?>" href="<?= e(site_admin_url('site_enquiries.php', ['status' => 'jewellery'])) ?>">Jewellery <span><?= $osjCount === null ? '–' : $osjCount ?></span></a>
     </nav>
+
+    <?php if ($isJewellery): ?>
+        <?php if (!empty($osjProblem)): ?>
+            <div class="panel ts-empty"><p><strong>Jewellery enquiries can't be shown.</strong></p><p class="panel-desc"><?= e($osjProblem) ?></p></div>
+        <?php elseif (!$osjRows): ?>
+            <div class="panel ts-empty"><p><strong>No jewellery enquiries yet.</strong></p>
+                <p class="panel-desc">When someone sends their selection from the jewellery shop (Your enquiry), it appears here.</p></div>
+        <?php else: ?>
+            <div class="se-list">
+                <?php foreach ($osjRows as $r):
+                    $typeLabel = ['list' => 'Enquiry', 'question' => 'Question', 'appointment' => 'Appointment'][$r['type'] ?? 'list'] ?? 'Enquiry';
+                    $mail = (string)$r['mail_status'];
+                ?>
+                    <details class="panel se-item se-item--<?= $r['status'] === 'new' ? 'new' : 'read' ?>">
+                        <summary>
+                            <span class="se-when"><?= e(date('d M Y, H:i', strtotime((string)$r['created_at']))) ?></span>
+                            <span class="se-who"><strong><?= e($r['name']) ?></strong> · <?= e($typeLabel) ?> <?= e($r['reference']) ?></span>
+                            <span class="se-excerpt"><?= count($r['items']) ?> piece<?= count($r['items']) === 1 ? '' : 's' ?><?= $r['message'] ? ' — ' . e(mb_strimwidth(preg_replace('/\s+/', ' ', (string)$r['message']), 0, 70, '…')) : '' ?></span>
+                            <?php if ($r['status'] === 'new'): ?><span class="pill pill-warning">New</span><?php endif; ?>
+                            <?php if ($mail !== 'sent'): ?><span class="pill pill-danger" title="<?= e((string)$r['mail_error']) ?>">Mail <?= e($mail) ?></span><?php endif; ?>
+                        </summary>
+                        <div class="se-body">
+                            <dl class="se-meta">
+                                <div><dt>Email</dt><dd><a href="mailto:<?= e($r['email']) ?>"><?= e($r['email']) ?></a></dd></div>
+                                <?php if ($r['phone']): ?><div><dt>Phone</dt><dd><a href="tel:<?= e(preg_replace('/[^0-9+]/', '', (string)$r['phone'])) ?>"><?= e($r['phone']) ?></a></dd></div><?php endif; ?>
+                                <?php if ($r['country']): ?><div><dt>Country</dt><dd><?= e($r['country']) ?></dd></div><?php endif; ?>
+                                <?php if ($r['contact_method']): ?><div><dt>Contact by</dt><dd><?= e($r['contact_method']) ?></dd></div><?php endif; ?>
+                                <?php if (!empty($r['preferred_date'])): ?><div><dt>Preferred date</dt><dd><?= e($r['preferred_date']) ?></dd></div><?php endif; ?>
+                                <div><dt>Status in shop</dt><dd><?= e(str_replace('_', ' ', (string)$r['status'])) ?></dd></div>
+                                <div><dt>E-mail</dt><dd><?= e($mail) ?><?= $r['mail_error'] ? ' — ' . e((string)$r['mail_error']) : '' ?></dd></div>
+                            </dl>
+                            <?php if ($r['items']): ?>
+                                <ul class="se-message">
+                                    <?php foreach ($r['items'] as $it): ?>
+                                        <li><strong><?= e($it['style_no']) ?></strong> — <?= e($it['title']) ?><?= $it['metal_colour'] ? ' · ' . e($it['metal_colour']) : '' ?><?= $it['karat'] ? ' · ' . e($it['karat']) : '' ?><?= $it['quality'] ? ' · ' . e($it['quality']) : '' ?> · qty <?= (int)$it['quantity'] ?><?= $it['note'] ? ' — “' . e($it['note']) . '”' : '' ?></li>
+                                    <?php endforeach; ?>
+                                </ul>
+                            <?php endif; ?>
+                            <?php if ($r['message']): ?><div class="se-message"><?= nl2br(e((string)$r['message'])) ?></div><?php endif; ?>
+                            <div class="se-actions">
+                                <a class="btn btn-sm btn-accent" href="mailto:<?= e($r['email']) ?>?subject=<?= rawurlencode('Re: your enquiry ' . $r['reference']) ?>">Reply by email</a>
+                                <a class="btn btn-sm" href="<?= e(asset_url('/os-jewelry/admin/enquiries/' . (int)$r['id'])) ?>" target="_blank" rel="noopener">Open in shop admin</a>
+                            </div>
+                        </div>
+                    </details>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    <?php else: ?>
 
     <?php if (!$rows): ?>
         <div class="panel ts-empty"><p><strong>No <?= $status === 'all' ? '' : e(strtolower($statuses[$status])) . ' ' ?>enquiries.</strong></p>
@@ -89,6 +152,7 @@ $pages = Site::defaults();
             <?php endforeach; ?>
         </div>
     <?php endif; ?>
+    <?php endif; /* jewellery / website */ ?>
     <?php endif; ?>
 <?php
 require_once __DIR__ . '/../../includes/admin_footer.php';

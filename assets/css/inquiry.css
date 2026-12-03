@@ -1,0 +1,33 @@
+/* Inquiry form (templates/search/_parts/inquiry_modal.php) — white with black
+   text in every search template; works over any page design. */
+.inq-overlay { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: flex-start; justify-content: center;
+    padding: 4vh 16px; overflow-y: auto; background: rgba(17, 17, 17, .55); }
+.inq-overlay[hidden] { display: none; }
+.inq-box { width: 100%; max-width: 760px; background: #ffffff; color: #111111; border-radius: 14px; padding: 24px 26px;
+    font: 14px/1.5 "Instrument Sans", system-ui, -apple-system, "Segoe UI", Arial, sans-serif; box-shadow: 0 24px 60px -20px rgba(0,0,0,.45); }
+.inq-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 16px; }
+.inq-head h2 { margin: 0; font-size: 22px; font-weight: 600; color: #111111; }
+.inq-sub { margin: 2px 0 0; color: #666666; font-size: 13px; }
+.inq-close { border: 0; background: none; font-size: 28px; line-height: 1; color: #444444; cursor: pointer; padding: 0 4px; }
+.inq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; }
+.inq-field { display: flex; flex-direction: column; gap: 5px; margin: 0; padding: 0; border: 0; min-width: 0; font-size: 13px; font-weight: 600; color: #111111; }
+.inq-field legend { padding: 0; margin-bottom: 5px; display: flex; gap: 10px; align-items: baseline; }
+.inq-wide { grid-column: 1 / -1; }
+.inq-req { color: #a1162c; }
+.inq-box input[type=text], .inq-box input[type=email], .inq-box input[type=date], .inq-box textarea {
+    width: 100%; box-sizing: border-box; border: 1px solid #d5d5d5; border-radius: 8px; padding: 9px 11px; margin: 0;
+    font: 400 14px inherit; font-family: inherit; color: #111111; background: #ffffff; }
+.inq-addr input + input { margin-top: 6px; }
+.inq-box input:focus, .inq-box textarea:focus { outline: none; border-color: #111111; }
+.inq-box input:disabled, .inq-box textarea:disabled { background: #f6f6f6; color: #555555; }
+.inq-box textarea { resize: vertical; }
+.inq-link { border: 0; background: none; padding: 0; color: #0B4195; font: 500 12px inherit; font-family: inherit; text-decoration: underline; cursor: pointer; }
+.inq-msg { margin: 16px 0 0; padding: 10px 12px; border-radius: 8px; font-size: 13.5px; }
+.inq-msg--error { background: #fdecee; color: #a1162c; }
+.inq-msg--ok { background: #e8f6ef; color: #0a6b4a; }
+.inq-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+.inq-btn { height: 44px; padding: 0 22px; border-radius: 30px; font: 600 14px inherit; font-family: inherit; cursor: pointer; }
+.inq-btn--plain { background: #ffffff; color: #111111; border: 1px solid #cccccc; }
+.inq-btn--go { background: #000000; color: #ffffff; border: 1px solid #000000; }
+.inq-btn--go:disabled { opacity: .7; cursor: default; }
+@media (max-width: 640px) { .inq-grid { grid-template-columns: 1fr; } .inq-box { padding: 18px; } }

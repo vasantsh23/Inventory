@@ -27,6 +27,7 @@ require_once __DIR__ . '/../../../includes/header.php';
                 <?php if ($columns !== [] && $total > 0): ?>
                     <a class="btn btn-accent" href="?export=xlsx">Export to Excel</a>
                     <button type="button" class="btn" id="excelSelectBtn">Excel-select</button>
+                    <button type="button" class="btn" id="inquiryBtn">Inquiry</button>
                     <button type="button" class="btn" id="copyBtn">Copy</button>
                     <?php if ($cartEnabled): ?>
                         <button type="button" class="btn" id="addToCartBtn">Add to Cart (<span id="cartCountLabel"><?= (int)$cartCount ?></span>)</button>
@@ -188,6 +189,7 @@ require_once __DIR__ . '/../../../includes/header.php';
         <?php endif; ?>
     </section>
 
+    <?php if ($columns !== [] && $total > 0) { require __DIR__ . '/../_parts/inquiry_modal.php'; } ?>
     <script src="<?= e(asset_url_versioned('/assets/js/memo_actions.js')) ?>"></script>
     <script src="<?= e(asset_url_versioned('/assets/js/results_fit.js')) ?>"></script>
 <?php

@@ -56,6 +56,7 @@ require_once __DIR__ . '/../../../includes/header.php';
                         <a class="rs-btn" href="<?= e(asset_url('/modules/user/view_results.php')) ?>"><?= rs_icon('cart') ?>View cart</a>
                     <?php endif; ?>
                     <?php if ($columns !== [] && $total > 0): ?>
+                        <button type="button" class="rs-btn" id="inquiryBtn"><?= rs_icon('eye') ?>Inquiry</button>
                         <button type="button" class="rs-btn" id="viewSelectedBtn"><?= rs_icon('eye') ?>View (Selected)</button>
                         <button type="button" class="rs-btn" id="copyBtn"><?= rs_icon('copy') ?><?= e($copyLabel) ?></button>
                     <?php endif; ?>
@@ -138,6 +139,7 @@ require_once __DIR__ . '/../../../includes/header.php';
     </section>
     <?php render_rs_footer_band(); ?>
 
+    <?php if ($columns !== [] && $total > 0) { require __DIR__ . '/../_parts/inquiry_modal.php'; } ?>
     <script src="<?= e(asset_url_versioned('/assets/js/memo_actions.js')) ?>"></script>
     <script src="<?= e(asset_url_versioned('/assets/js/results_fit.js')) ?>"></script>
     <script src="<?= e(asset_url_versioned('/assets/js/results_toolbar.js')) ?>"></script>

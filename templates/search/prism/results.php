@@ -67,6 +67,7 @@ require_once __DIR__ . '/../../../includes/header.php';
 
             <div class="pz-toolbar-group">
                 <?php if ($hasRows): ?>
+                    <button type="button" class="pz-btn" id="inquiryBtn"><?= rs_icon('eye') ?>Inquiry</button>
                     <button type="button" class="pz-btn" id="viewSelectedBtn"><?= rs_icon('eye') ?>View selected</button>
                     <button type="button" class="pz-btn" id="copyBtn"><?= rs_icon('copy') ?><?= e($copyLabel) ?></button>
                     <button type="button" class="pz-btn" id="excelSelectBtn"><?= rs_icon('xls') ?>Excel (selected)</button>
@@ -151,6 +152,7 @@ require_once __DIR__ . '/../../../includes/header.php';
         </footer>
     </section>
 
+    <?php if ($columns !== [] && $total > 0) { require __DIR__ . '/../_parts/inquiry_modal.php'; } ?>
     <script src="<?= e(asset_url_versioned('/assets/js/memo_actions.js')) ?>"></script>
     <script src="<?= e(asset_url_versioned('/assets/js/results_fit.js')) ?>"></script>
     <script src="<?= e(asset_url_versioned('/assets/js/results_toolbar.js')) ?>"></script>

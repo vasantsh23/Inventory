@@ -48,6 +48,7 @@ require_once __DIR__ . '/../../../includes/header.php';
             <?php endif; ?>
             <div class="sp-toolbar-group">
                 <?php if ($hasRows): ?>
+                    <button type="button" class="sp-tool sp-c1" id="inquiryBtn"><?= rs_icon('eye') ?>Inquiry</button>
                     <button type="button" class="sp-tool sp-c5" id="viewSelectedBtn"><?= rs_icon('eye') ?>View selected</button>
                     <button type="button" class="sp-tool sp-c3" id="copyBtn"><?= rs_icon('copy') ?><?= e($copyLabel) ?></button>
                     <button type="button" class="sp-tool sp-c2" id="excelSelectBtn"><?= rs_icon('xls') ?>Excel (selected)</button>
@@ -104,6 +105,7 @@ require_once __DIR__ . '/../../../includes/header.php';
         <footer class="sp-foot">&copy; <?= date('Y') ?> <?= e($rsCompany) ?>. All rights reserved. <?= e(APP_VERSION) ?></footer>
     </section>
 
+    <?php if ($columns !== [] && $total > 0) { require __DIR__ . '/../_parts/inquiry_modal.php'; } ?>
     <script src="<?= e(asset_url_versioned('/assets/js/memo_actions.js')) ?>"></script>
     <script src="<?= e(asset_url_versioned('/assets/js/results_fit.js')) ?>"></script>
     <script src="<?= e(asset_url_versioned('/assets/js/results_toolbar.js')) ?>"></script>

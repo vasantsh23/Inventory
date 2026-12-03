@@ -202,6 +202,7 @@ require_once __DIR__ . '/../../includes/header.php';
                 <h1 class="ds-title">Diamond Details<?= !empty($diamond['StockNo']) ? ' (' . e($diamond['StockNo']) . ')' : '' ?></h1>
                 <div class="ds-actions">
                     <a class="btn" href="<?= e(asset_url('/modules/user/results.php')) ?>">&larr; Back to Results</a>
+                    <button type="button" class="btn btn-accent" data-inquiry-ids="<?= e((string)$diamond['id']) ?>">Inquiry</button>
                 </div>
             </div>
 
@@ -326,6 +327,7 @@ require_once __DIR__ . '/../../includes/header.php';
     </section>
     <?php if ($diamond !== null): ?>
         <script src="<?= e(asset_url_versioned('/assets/js/diamond_media.js')) ?>"></script>
+        <?php require __DIR__ . '/../../templates/search/_parts/inquiry_modal.php'; ?>
     <?php endif; ?>
 <?php
 require_once __DIR__ . '/../../includes/footer.php';

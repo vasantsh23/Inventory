@@ -59,7 +59,7 @@ require_once __DIR__ . '/../../../includes/header.php';
                     'toolbarExtra' => '<button type="button" class="rs-link-btn" id="clearSelectionBtn">Clear selection</button>',
                 ]); ?>
             </div>
-            <?php ish_render_cards($rows, $mediaLinks); /* phones: one card per stone */ ?>
+            <?php ish_render_cards($rows, $mediaLinks, $columns); /* phones: one card per stone */ ?>
         <?php endif; ?>
     </section>
 

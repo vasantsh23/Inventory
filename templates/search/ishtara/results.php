@@ -80,7 +80,7 @@ require_once __DIR__ . '/../../../includes/header.php';
                     'toolbarExtra' => '<button type="button" class="rs-link-btn" id="clearSelectionBtn">Clear selection</button>' . $filterTags,
                 ]); ?>
             </div>
-            <?php ish_render_cards($rows, $mediaLinks); /* phones: one card per stone */ ?>
+            <?php ish_render_cards($rows, $mediaLinks, $columns); /* phones: one card per stone */ ?>
             <?php ish_pager($page, $totalPages, $perPage, asset_url('/modules/user/results.php')); ?>
             <?php if ($hasRows): ?>
                 <button type="button" class="ish-sticky-view" data-ish-click="viewSelectedBtn">View(Selected)</button>

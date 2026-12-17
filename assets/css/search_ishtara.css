@@ -300,30 +300,29 @@ body.ish .ish-cards, body.ish .ish-sticky-view { display: none; }
 
     body.ish .ish-cards { display: flex; flex-direction: column; gap: 10px; }
     body.ish .ish-cardrow {
-        display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas:
-            "title title stock"
-            "grades more price"
-            "media media price";
+        display: grid; grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas: "title stock" "info price" "media price";
         gap: 6px 10px; padding: 10px 10px 12px;
         background: linear-gradient(180deg, #e9edf5, #dfe5f1); border-radius: 6px; color: #222;
     }
     body.ish .ish-cardrow.is-ticked { box-shadow: inset 0 0 0 2px var(--ish-navy); }
-    body.ish .ish-cardrow-title { grid-area: title; display: flex; align-items: flex-start; gap: 8px; margin: 0; font-size: 13px; font-weight: 400; letter-spacing: .3px; cursor: pointer; }
+    body.ish .ish-cardrow-title { grid-area: title; display: flex; align-items: flex-start; gap: 8px; min-width: 0; margin: 0; font-size: 13px; font-weight: 400; letter-spacing: .3px; cursor: pointer; }
     body.ish .ish-cardrow-title input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--ish-navy); }
-    body.ish .ish-cardrow-stock { grid-area: stock; align-self: start; font-size: 18px; letter-spacing: .5px; color: #222 !important; text-decoration: none; font-weight: 400; }
+    body.ish .ish-cardrow-stock { grid-area: stock; align-self: start; font-size: 18px; letter-spacing: .5px; color: #222 !important; text-decoration: none; font-weight: 400; white-space: nowrap; }
+    /* Cut / Pol / Sym and FLS / M / cert: side by side when there is room, else one under the other */
+    body.ish .ish-cardrow-info { grid-area: info; display: flex; flex-wrap: wrap; gap: 0 14px; min-width: 0; }
     body.ish .ish-cardrow dl { margin: 0; font-size: 14px; letter-spacing: .3px; }
     body.ish .ish-cardrow dl > div { display: flex; gap: 4px; line-height: 1.75; }
-    body.ish .ish-cardrow dt { color: #555; font-weight: 400; }
-    body.ish .ish-cardrow dd { margin: 0; color: #222; }
-    body.ish .ish-cardrow-grades { grid-area: grades; }
-    body.ish .ish-cardrow-more { grid-area: more; min-width: 0; }
-    body.ish .ish-cardrow-more dd { overflow-wrap: break-word; min-width: 0; }
+    body.ish .ish-cardrow dt { flex: none; color: #555; font-weight: 400; }
+    body.ish .ish-cardrow dd { margin: 0; color: #222; white-space: nowrap; }
+    body.ish .ish-cardrow-grades { flex: none; }
+    body.ish .ish-cardrow-more { flex: 1 1 auto; min-width: 0; }
     body.ish .ish-cardrow-cert a { color: #222; text-decoration: none; }
     body.ish .ish-cardrow-price {
-        grid-area: price; align-self: center; min-width: 42vw; padding: 6px 8px; border-radius: 2px;
-        background: var(--ish-navy); color: #fff; font-size: 15px; font-weight: 700; line-height: 2.1; text-align: center;
+        grid-area: price; align-self: center; padding: 6px 10px; border-radius: 2px;
+        background: var(--ish-navy); color: #fff; font-size: 14px; font-weight: 700; line-height: 2.1; text-align: center; white-space: nowrap;
     }
-    body.ish .ish-cardrow-media { grid-area: media; display: flex; gap: 30px; padding-left: 50px; }
+    body.ish .ish-cardrow-media { grid-area: media; display: flex; flex-wrap: wrap; gap: 8px 26px; padding-left: 4px; }
     body.ish .ish-cardrow-media .media-icon { color: var(--ish-navy); }
     body.ish .ish-cardrow-media svg { width: 18px; height: 18px; fill: currentColor; }
 
@@ -334,8 +333,9 @@ body.ish .ish-cards, body.ish .ish-sticky-view { display: none; }
         box-shadow: 0 6px 18px -6px rgba(0, 0, 0, .45);
     }
 }
-@media (max-width: 380px) {
-    body.ish .ish-cardrow { grid-template-areas: "title title stock" "grades more more" "media price price"; }
-    body.ish .ish-cardrow-price { min-width: 0; }
+@media (max-width: 360px) {
+    /* very narrow phones: price box under the details */
+    body.ish .ish-cardrow { grid-template-columns: minmax(0, 1fr); grid-template-areas: "title" "stock" "info" "price" "media"; }
+    body.ish .ish-cardrow-stock { justify-self: end; }
 }
 body.ish .ish-sticky-view { background-color: var(--ish-navy) !important; color: #fff !important; }

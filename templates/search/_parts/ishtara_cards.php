@@ -14,10 +14,20 @@ if (function_exists('ish_render_cards')) {
     return;
 }
 
-function ish_render_cards(array $rows, array $mediaLinks): void
+function ish_render_cards(array $rows, array $mediaLinks, array $columns = []): void
 {
     if ($rows === []) {
         return;
+    }
+    // Discount: the field behind the Results table's "%" / "Disc" column,
+    // so the card shows the same figure as the table.
+    $discField = null;
+    foreach ($columns as $col) {
+        $lbl = strtolower(trim((string)($col['label'] ?? '')));
+        if ($lbl === '%' || preg_match('/^(dis|disc|discount|rap ?off|back)\b|disc ?%|dis\.? ?%/', $lbl)) {
+            $discField = (string)$col['field'];
+            break;
+        }
     }
     $val = fn(array $r, string $k): string => trim((string)($r[$k] ?? ''));
     $num = fn(array $r, string $k): string => is_numeric($r[$k] ?? null) ? number_format((float)$r[$k], 2) : '';
@@ -29,7 +39,14 @@ function ish_render_cards(array $rows, array $mediaLinks): void
         $labLoc = trim($val($row, 'Lab') . ' ' . strtoupper($val($row, 'location')));
         $title = implode(', ', array_filter([strtoupper($val($row, 'Shape')), $weight, $val($row, 'Color'), $val($row, 'Clarity'), $labLoc], fn($x) => $x !== ''));
         $amount = is_numeric($row['totamt'] ?? null) ? number_format(ds_display_amount($row['totamt']), 2) : '';
-        $disc = is_numeric($row['RapOff'] ?? null) ? number_format((float)$row['RapOff'], 2) . '%' : '';
+        $disc = '';
+        if ($discField !== null && is_numeric($row[$discField] ?? null)) {
+            $disc = number_format((float)$row[$discField], 2) . '%';
+        } elseif (is_numeric($row['RapOff'] ?? null) && abs((float)$row['RapOff']) <= 100) {
+            $disc = number_format((float)$row['RapOff'], 2) . '%';
+        } elseif (is_numeric($row['Price'] ?? null) && is_numeric($row['Rap'] ?? null) && (float)$row['Rap'] > 0) {
+            $disc = number_format(((float)$row['Price'] / (float)$row['Rap'] - 1) * 100, 2) . '%'; // from the Rap list price
+        }
         $cert = format_certificate_no_display($row['CertificateNo'] ?? null);
         $meas = format_measurements_display($row['Measurements'] ?? null);
         $stock = $val($row, 'StockNo');
@@ -40,6 +57,7 @@ function ish_render_cards(array $rows, array $mediaLinks): void
                 <span><?= e($title) ?></span>
             </label>
             <a class="ish-cardrow-stock" href="<?= e(asset_url('/modules/user/diamond_details.php?id=' . urlencode($id))) ?>"><?= e($stock) ?></a>
+            <div class="ish-cardrow-info">
             <dl class="ish-cardrow-grades">
                 <div><dt>CUT:</dt><dd><?= e($val($row, 'CutGrade')) ?></dd></div>
                 <div><dt>POL:</dt><dd><?= e($val($row, 'Polish')) ?></dd></div>
@@ -52,6 +70,7 @@ function ish_render_cards(array $rows, array $mediaLinks): void
                     <div><dd class="ish-cardrow-cert"><?php if (!empty($media['cert'])): ?><a href="<?= e($media['cert']) ?>" target="_blank" rel="noopener" title="View certificate"><?= e($cert) ?></a><?php else: ?><?= e($cert) ?><?php endif; ?></dd></div>
                 <?php endif; ?>
             </dl>
+            </div>
             <div class="ish-cardrow-price">
                 <div>PPC: <?= e($num($row, 'Price')) ?></div>
                 <div>Amt US$: <?= e($amount) ?></div>

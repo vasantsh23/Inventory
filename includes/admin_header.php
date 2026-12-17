@@ -50,6 +50,9 @@ $pageSubtitle = $pageSubtitle ?? '';
 <div class="dash-shell" id="dashShell">
     <div class="dash-sidebar-backdrop" id="sidebarBackdrop"></div>
     <aside class="dash-sidebar" id="dashSidebar">
+        <?php if (isset($sidebarHtml)): /* a page that brings its own sidebar (e.g. Search Templates) */ ?>
+        <?= $sidebarHtml ?>
+        <?php else: ?>
         <a href="<?= e(asset_url('/modules/admin/index.php')) ?>" class="<?= $activeNav === 'dashboard' ? 'active' : '' ?>">Overview</a>
 
         <div class="sidebar-section">Modules</div>
@@ -83,6 +86,7 @@ $pageSubtitle = $pageSubtitle ?? '';
         <a href="<?= e(asset_url('/modules/admin/site_templates.php')) ?>" class="<?= in_array($activeNav, ['site_templates'], true) ? 'active' : '' ?>">Templates</a>
         <a href="<?= e(asset_url('/modules/admin/site_content.php')) ?>" class="<?= $activeNav === 'site_content' ? 'active' : '' ?>">Page Content</a>
         <a href="<?= e(asset_url('/modules/admin/site_enquiries.php')) ?>" class="<?= $activeNav === 'site_enquiries' ? 'active' : '' ?>">Enquiries</a>
+        <?php endif; ?>
     </aside>
 
     <main class="dash-main">

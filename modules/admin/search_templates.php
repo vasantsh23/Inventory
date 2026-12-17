@@ -2,10 +2,18 @@
 /**
  * Admin → Search Templates
  * Templates for the Diamond Search, Results and View Cart / View
- * (Selected) pages (see includes/search_templates.php):
- *   - list every template, with which one is live
- *   - preview a template yourself, make one live
- *   - create a new template from an existing one, edit or delete your own
+ * (Selected) pages (see includes/search_templates.php).
+ *
+ * Own sidebar (replaces the admin menu on this page):
+ *   Dashboard · Preview · Make live · New template from this
+ *   (+ Edit colours / Delete for your own templates), then the list of
+ *   templates. Click a template to select it: the buttons act on the
+ *   selected one, and the right side shows a picture of its Diamond
+ *   Search page with its Results page below.
+ *
+ * Pictures: assets/img/search_templates/<template key>-search.jpg and
+ * -results.jpg. A template without its own pictures (e.g. one you made)
+ * shows the pictures of its layout (<layout>-search.jpg …).
  */
 declare(strict_types=1);
 
@@ -26,6 +34,7 @@ if ($ready && $_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($action === 'activate' && search_template_activate($key)) {
             unset($_SESSION['search_tpl_preview']);
             theme_flash('success', '“' . search_template_get($key)['name'] . '” is now live on Diamond Search, Results and View Cart.');
+            theme_redirect($self . '?t=' . urlencode($key));
         } elseif ($action === 'create') {
             $new = search_template_create($key, (string)($_POST['name'] ?? ''), (string)($_POST['description'] ?? ''));
             theme_flash('success', 'Template created. Adjust its colours below, preview it, then make it live.');
@@ -51,7 +60,7 @@ if ($ready && $_SERVER['REQUEST_METHOD'] === 'POST') {
         error_log('search_templates: ' . $e->getMessage());
         theme_flash('error', 'That did not work: ' . $e->getMessage());
     }
-    theme_redirect($self);
+    theme_redirect($self . ($action !== 'delete' && $key !== '' ? '?t=' . urlencode($key) : ''));
 }
 
 $templates = $ready ? search_templates_all() : [];
@@ -62,28 +71,133 @@ $newFrom = (string)($_GET['new'] ?? '');
 $creatingFrom = $newFrom !== '' ? ($templates[$newFrom] ?? null) : null;
 $searchUrl = asset_url('/modules/user/diamond_search.php');
 
+// The selected template: ?t=, else the one being edited / copied, else the live one.
+$selKey = (string)($_GET['t'] ?? ($editing['key'] ?? ($creatingFrom['key'] ?? '')));
+if (!isset($templates[$selKey])) {
+    $selKey = '';
+    foreach ($templates as $k => $t) {
+        if ($t['is_active']) {
+            $selKey = $k;
+            break;
+        }
+    }
+    if ($selKey === '' && $templates !== []) {
+        $selKey = (string)array_key_first($templates);
+    }
+}
+$sel = $templates[$selKey] ?? null;
+
+/** Picture of a template's page ($kind 'search' or 'results'): its own, else its layout's. */
+function stp_picture(array $t, string $kind): ?string
+{
+    $dir = '/assets/img/search_templates/';
+    foreach ([$t['key'], $t['layout']] as $name) {
+        $name = preg_replace('/[^A-Za-z0-9_-]/', '', (string)$name);
+        if ($name !== '' && is_file(__DIR__ . '/../..' . $dir . $name . '-' . $kind . '.jpg')) {
+            return asset_url_versioned($dir . $name . '-' . $kind . '.jpg');
+        }
+    }
+    return null;
+}
+
+/** true when the picture shown is the layout's, not the template's own. */
+function stp_picture_is_layouts(array $t): bool
+{
+    $key = preg_replace('/[^A-Za-z0-9_-]/', '', (string)$t['key']);
+    return !is_file(__DIR__ . '/../../assets/img/search_templates/' . $key . '-search.jpg');
+}
+
 $pageTitle = 'Search Templates';
-$pageSubtitle = 'Choose how Diamond Search, Results and View Cart look. Preview any template yourself first — users keep seeing the live one until you switch.';
+$pageSubtitle = $sel !== null ? '' : 'Choose how Diamond Search, Results and View Cart look.';
 $activeNav = 'search_templates';
+
+// ---- This page's own sidebar ---------------------------------------
+ob_start();
+?>
+    <div class="stp-side">
+        <a class="stp-side-btn stp-side-btn--home" href="<?= e(asset_url('/modules/admin/index.php')) ?>">Dashboard</a>
+        <?php if ($sel !== null): ?>
+            <a class="stp-side-btn" href="<?= e($searchUrl . '?tpl_preview=' . urlencode($sel['key'])) ?>" target="_blank" rel="noopener">Preview</a>
+            <?php if ($sel['is_active']): ?>
+                <span class="stp-side-btn stp-side-btn--done" aria-disabled="true">Live now</span>
+            <?php else: ?>
+                <form method="post" action="<?= e($self) ?>" class="stp-side-form">
+                    <?= theme_csrf_field() ?>
+                    <input type="hidden" name="action" value="activate">
+                    <input type="hidden" name="key" value="<?= e($sel['key']) ?>">
+                    <button type="submit" class="stp-side-btn stp-side-btn--accent">Make live</button>
+                </form>
+            <?php endif; ?>
+            <a class="stp-side-btn" href="<?= e($self . '?new=' . urlencode($sel['key'])) ?>">New template from this</a>
+            <?php if (!$sel['is_builtin']): ?>
+                <div class="stp-side-pair">
+                    <a class="stp-side-btn stp-side-btn--small" href="<?= e($self . '?edit=' . urlencode($sel['key'])) ?>">Edit colours</a>
+                    <?php if (!$sel['is_active']): ?>
+                        <form method="post" action="<?= e($self) ?>" class="stp-side-form" data-confirm="Delete the template “<?= e($sel['name']) ?>”?">
+                            <?= theme_csrf_field() ?>
+                            <input type="hidden" name="action" value="delete">
+                            <input type="hidden" name="key" value="<?= e($sel['key']) ?>">
+                            <button type="submit" class="stp-side-btn stp-side-btn--small stp-side-btn--danger">Delete</button>
+                        </form>
+                    <?php endif; ?>
+                </div>
+            <?php endif; ?>
+        <?php endif; ?>
+
+        <div class="sidebar-section">Templates</div>
+        <nav class="stp-list" aria-label="Templates">
+            <?php foreach ($templates as $t): ?>
+                <a href="<?= e($self . '?t=' . urlencode($t['key'])) ?>" class="<?= $t['key'] === $selKey ? 'active' : '' ?>"<?= $t['key'] === $selKey ? ' aria-current="true"' : '' ?>>
+                    <span class="stp-list-name"><?= e($t['name']) ?></span>
+                    <?php if ($t['is_active']): ?><span class="stp-badge stp-badge--live">Live</span><?php endif; ?>
+                </a>
+            <?php endforeach; ?>
+        </nav>
+    </div>
+<?php
+$sidebarHtml = (string)ob_get_clean();
 
 require_once __DIR__ . '/../../includes/admin_header.php';
 ?>
 <style>
-    .stp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
-    .stp-card { display: flex; flex-direction: column; gap: 10px; }
-    .stp-card.is-live { outline: 2px solid var(--accent, #2468d8); }
-    .stp-card h2 { margin: 0; font-size: 18px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .stp-badge { font-size: 11px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; padding: 2px 8px; border-radius: 10px; background: #e6e9ef; color: #333; }
+    .stp-side { display: flex; flex-direction: column; gap: 8px; }
+    .stp-side-form { margin: 0; }
+    .dash-sidebar .stp-side-btn {
+        display: flex; align-items: center; width: 100%; min-height: 42px; box-sizing: border-box; margin: 0; padding: 9px 14px;
+        border: 1px solid rgba(127, 127, 127, .45); border-radius: 8px; background: transparent;
+        color: inherit; font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1.3;
+        text-align: left; text-decoration: none; cursor: pointer;
+    }
+    .dash-sidebar .stp-side-btn:hover { background: rgba(127, 127, 127, .15); }
+    .dash-sidebar .stp-side-btn--home { margin-bottom: 6px; }
+    .dash-sidebar .stp-side-btn--accent { background: var(--accent, #2468d8); border-color: var(--accent, #2468d8); color: #fff; }
+    .dash-sidebar .stp-side-btn--accent:hover { filter: brightness(1.1); background: var(--accent, #2468d8); }
+    .dash-sidebar .stp-side-btn--done { opacity: .7; cursor: default; border-style: dashed; }
+    .dash-sidebar .stp-side-btn--done:hover { background: transparent; }
+    .stp-side-pair { display: flex; gap: 8px; }
+    .stp-side-pair > * { flex: 1 1 0; min-width: 0; }
+    .dash-sidebar .stp-side-btn--small { justify-content: center; min-height: 38px; padding: 6px 10px; font-size: 14px; text-align: center; }
+    .dash-sidebar .stp-side-btn--danger { color: #e5484d; border-color: rgba(229, 72, 77, .55); }
+    .stp-side .sidebar-section { margin-top: 14px; }
+    .stp-list a { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .stp-list-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    .stp-badge { flex: none; font-size: 11px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; padding: 2px 8px; border-radius: 10px; background: #e6e9ef; color: #333; }
     .stp-badge--live { background: #1e8e3e; color: #fff; }
+    .stp-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 0 0 6px; }
+    .stp-head h2 { margin: 0; font-size: 24px; }
     .stp-swatches { display: flex; gap: 6px; flex-wrap: wrap; }
-    .stp-swatch { width: 26px; height: 26px; border-radius: 4px; border: 1px solid rgba(0,0,0,.2); }
-    .stp-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
-    .stp-actions form { margin: 0; }
+    .stp-swatch { width: 22px; height: 22px; border-radius: 4px; border: 1px solid rgba(127,127,127,.4); }
+    .stp-note { opacity: .8; font-size: 14px; margin: 0; }
+    .stp-shot { margin: 22px 0 0; }
+    .stp-shot h3 { margin: 0 0 10px; font-size: 16px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; opacity: .85; }
+    .stp-shot a { display: block; border-radius: 10px; overflow: hidden; border: 1px solid rgba(127,127,127,.35); box-shadow: 0 12px 30px -18px rgba(0,0,0,.6); background: #fff; }
+    .stp-shot img { display: block; width: 100%; height: auto; }
+    .stp-noshot { padding: 40px 20px; border: 1px dashed rgba(127,127,127,.5); border-radius: 10px; text-align: center; opacity: .8; }
     .stp-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px 20px; }
     .stp-form label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; }
     .stp-color { display: flex; gap: 8px; align-items: center; }
     .stp-color input[type=color] { width: 44px; height: 32px; padding: 0; border: 1px solid #bbb; border-radius: 4px; }
-    .stp-note { color: #555; font-size: 14px; margin: 0; }
+    .stp-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 </style>
 
 <?= theme_render_flashes() ?>
@@ -110,7 +224,7 @@ require_once __DIR__ . '/../../includes/admin_header.php';
             </label>
             <div class="stp-actions" style="grid-column:1/-1;">
                 <button type="submit" class="btn btn-accent">Create template</button>
-                <a class="btn" href="<?= e($self) ?>">Cancel</a>
+                <a class="btn" href="<?= e($self . '?t=' . urlencode($creatingFrom['key'])) ?>">Cancel</a>
             </div>
         </form>
     </section>
@@ -157,64 +271,52 @@ require_once __DIR__ . '/../../includes/admin_header.php';
                 <?php endif; ?>
                 <div class="stp-actions" style="grid-column:1/-1;">
                     <button type="submit" class="btn btn-accent">Save</button>
-                    <a class="btn" href="<?= e($searchUrl . '?tpl_preview=' . urlencode($editing['key'])) ?>" target="_blank" rel="noopener">Preview</a>
-                    <a class="btn" href="<?= e($self) ?>">Back to templates</a>
+                    <a class="btn" href="<?= e($self . '?t=' . urlencode($editing['key'])) ?>">Close</a>
                 </div>
             </form>
         <?php endif; ?>
     </section>
 <?php endif; ?>
 
-<div class="stp-grid">
-    <?php foreach ($templates as $t): ?>
-        <article class="panel stp-card<?= $t['is_active'] ? ' is-live' : '' ?>">
-            <h2>
-                <?= e($t['name']) ?>
-                <?php if ($t['is_active']): ?><span class="stp-badge stp-badge--live">Live</span><?php endif; ?>
-                <span class="stp-badge"><?= $t['is_builtin'] ? 'Built-in' : 'Custom' ?></span>
-            </h2>
-            <p class="stp-note"><strong>Layout:</strong> <?= e($layouts[$t['layout']]['name']) ?></p>
-            <?php if ($t['description'] !== ''): ?>
-                <p class="stp-note"><?= e($t['description']) ?></p>
-            <?php endif; ?>
-            <?php $colours = array_filter($t['settings'], fn($v, $k) => !str_ends_with($k, 'font'), ARRAY_FILTER_USE_BOTH); ?>
+<?php if ($sel === null): ?>
+    <div class="panel"><p class="panel-desc">No templates yet. Run <code>sql/migration_search_templates.sql</code> in phpMyAdmin.</p></div>
+<?php else: ?>
+    <section class="stp-view">
+        <div class="stp-head">
+            <h2><?= e($sel['name']) ?></h2>
+            <?php if ($sel['is_active']): ?><span class="stp-badge stp-badge--live">Live</span><?php endif; ?>
+            <span class="stp-badge"><?= $sel['is_builtin'] ? 'Built-in' : 'Custom' ?></span>
+            <?php $colours = array_filter($sel['settings'], fn($v, $k) => !str_ends_with($k, 'font'), ARRAY_FILTER_USE_BOTH); ?>
             <?php if ($colours !== []): ?>
-                <div class="stp-swatches" aria-label="Colours">
+                <span class="stp-swatches" aria-label="Colours">
                     <?php foreach ($colours as $ck => $cv): ?>
-                        <span class="stp-swatch" style="background:<?= e($cv) ?>" title="<?= e($layouts[$t['layout']]['settings'][$ck][0] . ': ' . $cv) ?>"></span>
+                        <span class="stp-swatch" style="background:<?= e($cv) ?>" title="<?= e(($layouts[$sel['layout']]['settings'][$ck][0] ?? $ck) . ': ' . $cv) ?>"></span>
                     <?php endforeach; ?>
-                </div>
-            <?php else: ?>
-                <p class="stp-note">Colours from Theme Settings.</p>
+                </span>
             <?php endif; ?>
-            <div class="stp-actions">
-                <?php if (!$t['is_active']): ?>
-                    <form method="post" action="<?= e($self) ?>">
-                        <?= theme_csrf_field() ?>
-                        <input type="hidden" name="action" value="activate">
-                        <input type="hidden" name="key" value="<?= e($t['key']) ?>">
-                        <button type="submit" class="btn btn-accent">Make live</button>
-                    </form>
-                <?php endif; ?>
-                <a class="btn" href="<?= e($searchUrl . '?tpl_preview=' . urlencode($t['key'])) ?>" target="_blank" rel="noopener">Preview</a>
-                <a class="btn" href="<?= e($self . '?new=' . urlencode($t['key'])) ?>">New template from this</a>
-                <?php if (!$t['is_builtin']): ?>
-                    <a class="btn" href="<?= e($self . '?edit=' . urlencode($t['key'])) ?>">Edit</a>
-                    <?php if (!$t['is_active']): ?>
-                        <form method="post" action="<?= e($self) ?>" data-confirm="Delete the template “<?= e($t['name']) ?>”?">
-                            <?= theme_csrf_field() ?>
-                            <input type="hidden" name="action" value="delete">
-                            <input type="hidden" name="key" value="<?= e($t['key']) ?>">
-                            <button type="submit" class="btn btn-danger">Delete</button>
-                        </form>
-                    <?php endif; ?>
-                <?php endif; ?>
-            </div>
-        </article>
-    <?php endforeach; ?>
-</div>
+        </div>
+        <p class="stp-note">
+            <strong>Layout:</strong> <?= e($layouts[$sel['layout']]['name'] ?? $sel['layout']) ?>
+            <?= $sel['description'] !== '' ? ' — ' . e($sel['description']) : '' ?>
+        </p>
+        <?php if (!$sel['is_builtin'] && stp_picture_is_layouts($sel)): ?>
+            <p class="stp-note">The pictures show the <?= e($layouts[$sel['layout']]['name'] ?? $sel['layout']) ?> layout in its original colours — click Preview to see this template’s own colours.</p>
+        <?php endif; ?>
 
-<p class="stp-note" style="margin-top:16px;">Preview opens Diamond Search with that template for you only; Results and View Cart follow while you browse. A yellow bar at the top lets you exit the preview.</p>
+        <?php foreach (['search' => 'Diamond Search', 'results' => 'Results'] as $kind => $label): $pic = stp_picture($sel, $kind); ?>
+            <figure class="stp-shot">
+                <h3><?= e($label) ?></h3>
+                <?php if ($pic !== null): ?>
+                    <a href="<?= e($pic) ?>" target="_blank" rel="noopener" title="Open full size">
+                        <img src="<?= e($pic) ?>" alt="<?= e($label . ' page — ' . $sel['name']) ?>" loading="lazy">
+                    </a>
+                <?php else: ?>
+                    <div class="stp-noshot">No picture for this template yet — click Preview in the sidebar to see it.</div>
+                <?php endif; ?>
+            </figure>
+        <?php endforeach; ?>
+    </section>
+<?php endif; ?>
 <?php endif; ?>
 <?php // Picker <-> hex box syncing. External file: the site's Content-Security-Policy
       // (script-src 'self') blocks inline oninput handlers. ?>

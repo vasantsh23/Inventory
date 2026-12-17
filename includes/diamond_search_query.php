@@ -30,6 +30,35 @@ function build_maindata_search_where(array $filters): array
     $params = [];
     $pIndex = 0;
 
+    // "Search by Stone ID / Cert No" (f[stone_q]): one value finds every
+    // stone whose Stock No or Certificate No contains it; several values
+    // (separated by commas, spaces or new lines) find exactly those stones.
+    $stoneQ = trim((string)($filters['stone_q'] ?? ''));
+    if ($stoneQ !== '') {
+        $idCols = array_values(array_intersect(['StockNo', 'CertificateNo'], $validCols));
+        $terms = array_slice(array_values(array_unique(array_filter(preg_split('/[\s,;]+/', $stoneQ)))), 0, 500);
+        if ($idCols !== [] && $terms !== []) {
+            // (a placeholder may appear only once per statement: one per column)
+            $ors = [];
+            foreach ($idCols as $c) {
+                if (count($terms) === 1) {
+                    $key = ':p' . $pIndex++;
+                    $params[$key] = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $terms[0]) . '%';
+                    $ors[] = "`$c` LIKE $key";
+                } else {
+                    $keys = [];
+                    foreach ($terms as $t) {
+                        $key = ':p' . $pIndex++;
+                        $params[$key] = $t;
+                        $keys[] = $key;
+                    }
+                    $ors[] = "`$c` IN (" . implode(', ', $keys) . ')';
+                }
+            }
+            $clauses[] = '(' . implode(' OR ', $ors) . ')';
+        }
+    }
+
     // --- Lookup-backed sections (Shape, Color, Clarity, Cut, Polish,
     //     Symmetry, Fluorescence, Lab, Location, Availability, Weight) ---
     foreach ($lookupMap as $fldname => $def) {
@@ -914,6 +943,9 @@ function build_applied_filters_summary(array $filters): array
         }
     }
     $summary = [];
+    if (trim((string)($filters['stone_q'] ?? '')) !== '') {
+        $summary[] = ['label' => 'Stone ID / Cert No', 'value' => mb_strimwidth(trim((string)$filters['stone_q']), 0, 80, '…')];
+    }
     $nfcMode = (string)($filters['NatFancyColor_exact'] ?? '1') === '0' ? ' (contains)' : ' (exact)';
     $nfcTagged = false;
 

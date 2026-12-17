@@ -17,13 +17,13 @@ require_once __DIR__ . '/media_icons.php';
 /** Fields every table query must fetch besides the visible columns:
  * StockNo colour (avail/notforweb), certificate link (Lab,
  * CertificateNo, StockNo), media path placeholders, and Weight/totamt
- * for the Selected totals. */
+ * for the Selected totals (Rap: the Verdant layout's average discount). */
 function results_table_extra_fields(array $columns): array
 {
     $valid = get_maindata_columns();
     return array_values(array_diff(
         array_intersect(
-            array_unique(array_merge(['avail', 'notforweb', 'Lab', 'CertificateNo', 'StockNo', 'Weight', 'totamt'], media_placeholder_fields())),
+            array_unique(array_merge(['avail', 'notforweb', 'Lab', 'CertificateNo', 'StockNo', 'Weight', 'totamt', 'Rap'], media_placeholder_fields())),
             $valid
         ),
         array_column($columns, 'field')
@@ -78,12 +78,13 @@ function render_results_table(array $columns, array $rows, array $mediaLinks, ar
                     $rowCertUrl = $rowMedia['cert'];
                     $weight = is_numeric($row['Weight'] ?? null) ? (float)$row['Weight'] : 0.0;
                     $amount = isset($row['totamt']) && is_numeric($row['totamt']) ? ds_display_amount($row['totamt']) : 0.0;
+                    $rapValue = is_numeric($row['Rap'] ?? null) ? round((float)$row['Rap'] * $weight, 2) : 0.0; // Rap list value of the stone
                 ?>
                     <tr>
                         <td class="results-checkbox-col" data-label="Select">
                             <input type="checkbox" class="memo-row-select" value="<?= e((string)$row['id']) ?>"
                                    data-stockno="<?= e((string)($row['StockNo'] ?? '')) ?>"
-                                   data-weight="<?= e((string)$weight) ?>" data-amount="<?= e((string)$amount) ?>"
+                                   data-weight="<?= e((string)$weight) ?>" data-amount="<?= e((string)$amount) ?>" data-rap="<?= e((string)$rapValue) ?>"
                                    aria-label="Select <?= e((string)($row['StockNo'] ?? '')) ?>">
                         </td>
                         <?php foreach ($columns as $col):

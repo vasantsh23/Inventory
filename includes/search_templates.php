@@ -19,6 +19,10 @@
  *               "Your selection" panel (assets/css/search_luxe.css)
  *   spectrum  — bold multi-colour cards, dark sidebar with jump links,
  *               Table / Grid results (assets/css/search_spectrum.css)
+ *   verdant   — white page, deep-teal buttons and selections, tan
+ *               serif title (Marcellus), Lato text, round shape icons,
+ *               two filters per row, "Your Selection" boxes, List / Grid
+ *               results (assets/css/search_verdant.css)
  *   classic   — the design the pages had before that redesign
  *
  * New templates are made from an existing one (same layout, own name
@@ -102,6 +106,24 @@ function search_template_layouts(): array
                 'card_bg'    => ['Cards background', '#ffffff'],
                 'text'       => ['Text colour', '#16161d'],
                 'font'       => ['Font', "'Jost', 'Segoe UI', Arial, sans-serif"],
+            ],
+        ],
+        'verdant' => [
+            'name' => 'Verdant',
+            // Clean white page, deep-teal buttons / selected options /
+            // summary boxes, tan serif page titles, round shape icons,
+            // two filters per row; Results with "Your Selection" boxes,
+            // List / Grid view and icon tools.
+            'settings' => [
+                'primary'      => ['Main colour (buttons, selected options, boxes)', '#054442'],
+                'title'        => ['Page title colour', '#c09c7b'],
+                'icon'         => ['Shape icon colour', '#c09c7b'],
+                'text'         => ['Text colour', '#000000'],
+                'muted'        => ['Unselected option text', '#999999'],
+                'page_bg'      => ['Page background', '#ffffff'],
+                'band'         => ['Table alternate row / header', '#f1f1f1'],
+                'heading_font' => ['Title font', "'Marcellus', Georgia, serif"],
+                'font'         => ['Text font', "'Lato', 'Segoe UI', Arial, sans-serif"],
             ],
         ],
         'classic' => [
@@ -250,7 +272,11 @@ function search_template_font_link(array $stacks): string
         if ($first === '' || in_array(strtolower($first), $system, true) || !preg_match('/^[A-Za-z0-9 ]+$/', $first)) {
             continue;
         }
-        $families[$first] = 'family=' . str_replace(' ', '+', $first) . ':wght@400;500;600;700';
+        $weights = [
+            'marcellus' => '', 'cinzel' => ':wght@400;500;600;700', 'lato' => ':wght@300;400;700',
+            'abril fatface' => '', 'dm serif display' => '', 'yeseva one' => '',
+        ][strtolower($first)] ?? ':wght@400;500;600;700';
+        $families[$first] = 'family=' . str_replace(' ', '+', $first) . $weights;
     }
     if ($families === []) {
         return '';
@@ -364,6 +390,25 @@ function search_template_head_html(): string
               . '--checkbox-checked:' . $c['c4'] . ';--checkbox-border:' . search_template_mix($c['text'], $c['card_bg'], 0.35) . ';--checkbox-bg:' . $c['card_bg'] . ';'
               . "font-family:$font}";
         $link = search_template_font_link([$font]) . '<link rel="stylesheet" href="' . e(asset_url_versioned('/assets/css/search_spectrum.css')) . '">';
+    } elseif ($t['layout'] === 'verdant') {
+        $d = array_map(fn($s) => $s[1], search_template_layouts()['verdant']['settings']);
+        $s = $t['settings'];
+        $c = [];
+        foreach (['primary', 'title', 'icon', 'text', 'muted', 'page_bg', 'band'] as $k) {
+            $c[$k] = search_template_hex($s[$k] ?? '', $d[$k]);
+        }
+        $font = search_template_font($s['font'] ?? '', $d['font']);
+        $head = search_template_font($s['heading_font'] ?? '', $d['heading_font']);
+        $css = 'body.vd{'
+             . "--vd-primary:{$c['primary']};--vd-title:{$c['title']};--vd-icon:{$c['icon']};--vd-text:{$c['text']};--vd-muted:{$c['muted']};--vd-page:{$c['page_bg']};--vd-band:{$c['band']};"
+             . '--vd-primary-hover:' . search_template_darken($c['primary']) . ';'
+             . '--vd-on-primary:' . (search_template_is_dark($c['primary']) ? '#ffffff' : '#111111') . ';'
+             . '--vd-line:' . search_template_mix($c['primary'], $c['page_bg'], 0.38) . ';'
+             . '--vd-soft:' . search_template_mix($c['primary'], $c['page_bg'], 0.07) . ';'
+             . "--vd-head-font:$head;"
+             . '--checkbox-checked:' . $c['primary'] . ';--checkbox-border:' . $c['primary'] . ';--checkbox-bg:' . $c['page_bg'] . ';'
+             . "font-family:$font}";
+        $link = search_template_font_link([$font, $head]) . '<link rel="stylesheet" href="' . e(asset_url_versioned('/assets/css/search_verdant.css')) . '">';
     }
     $css .= '.tpl-preview-bar{background:#fff3cd;color:#5c4400;border-bottom:1px solid #e6d27a;padding:6px 16px;font:14px Arial,Helvetica,sans-serif;text-align:center}'
           . '.tpl-preview-bar a{color:#5c4400;font-weight:700}';

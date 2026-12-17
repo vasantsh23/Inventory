@@ -1,0 +1,17 @@
+/*
+ * assets/css/admin_fixes.css — small fixes for the Admin screens,
+ * loaded after style.css by includes/admin_header.php.
+ */
+
+/* Drop-down lists (e.g. the "All Pages" / "All User Types" filters): with
+   the dark admin theme the open list showed white text on a white
+   background. Give the open list dark text on white. */
+.dash-main select option,
+.dash-main select optgroup {
+    background-color: #ffffff;
+    color: #111111;
+}
+.dash-main select option:checked {
+    background-color: #dbe4ff;
+    color: #111111;
+}

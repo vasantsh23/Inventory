@@ -26,6 +26,7 @@ $pageSubtitle = $pageSubtitle ?? '';
           // so changes made in Admin → Theme Settings never affect it ?>
     <?= theme_head_tags(!empty($loadAllThemeFonts), true) ?>
     <link rel="stylesheet" href="<?= e(asset_url_versioned('/assets/css/style.css')) ?>">
+    <link rel="stylesheet" href="<?= e(asset_url_versioned('/assets/css/admin_fixes.css')) ?>">
 </head>
 <body>
 <header class="site-header">

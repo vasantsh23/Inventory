@@ -23,6 +23,8 @@
  *               serif title (Marcellus), Lato text, round shape icons,
  *               two filters per row, "Your Selection" boxes, List / Grid
  *               results (assets/css/search_verdant.css)
+ *   verdant_cond — Verdant with a condensed Diamond Search that fits the
+ *               window without scrolling (assets/css/search_verdant_cond.css)
  *   ishtara   — white page, one bordered card, navy label bars, grey-blue
  *               option buttons outlined in navy, navy-header Results
  *               table with light-blue alternate rows, Arial
@@ -118,6 +120,23 @@ function search_template_layouts(): array
             // summary boxes, tan serif page titles, round shape icons,
             // two filters per row; Results with "Your Selection" boxes,
             // List / Grid view and icon tools.
+            'settings' => [
+                'primary'      => ['Main colour (buttons, selected options, boxes)', '#054442'],
+                'title'        => ['Page title colour', '#c09c7b'],
+                'icon'         => ['Shape icon colour', '#c09c7b'],
+                'text'         => ['Text colour', '#000000'],
+                'muted'        => ['Unselected option text', '#999999'],
+                'page_bg'      => ['Page background', '#ffffff'],
+                'band'         => ['Table alternate row / header', '#f1f1f1'],
+                'heading_font' => ['Title font', "'Marcellus', Georgia, serif"],
+                'font'         => ['Text font', "'Lato', 'Segoe UI', Arial, sans-serif"],
+            ],
+        ],
+        'verdant_cond' => [
+            'name' => 'Verdant-cond',
+            // Verdant, condensed: same look and the same Results / View
+            // Cart pages, but a tighter Diamond Search that is shrunk to fit
+            // the window, so the whole form and Search show without scrolling.
             'settings' => [
                 'primary'      => ['Main colour (buttons, selected options, boxes)', '#054442'],
                 'title'        => ['Page title colour', '#c09c7b'],
@@ -427,8 +446,8 @@ function search_template_head_html(): string
               . '--checkbox-checked:' . $c['c4'] . ';--checkbox-border:' . search_template_mix($c['text'], $c['card_bg'], 0.35) . ';--checkbox-bg:' . $c['card_bg'] . ';'
               . "font-family:$font}";
         $link = search_template_font_link([$font]) . '<link rel="stylesheet" href="' . e(asset_url_versioned('/assets/css/search_spectrum.css')) . '">';
-    } elseif ($t['layout'] === 'verdant') {
-        $d = array_map(fn($s) => $s[1], search_template_layouts()['verdant']['settings']);
+    } elseif ($t['layout'] === 'verdant' || $t['layout'] === 'verdant_cond') {
+        $d = array_map(fn($s) => $s[1], search_template_layouts()[$t['layout']]['settings']);
         $s = $t['settings'];
         $c = [];
         foreach (['primary', 'title', 'icon', 'text', 'muted', 'page_bg', 'band'] as $k) {
@@ -446,6 +465,9 @@ function search_template_head_html(): string
              . '--checkbox-checked:' . $c['primary'] . ';--checkbox-border:' . $c['primary'] . ';--checkbox-bg:' . $c['page_bg'] . ';'
              . "font-family:$font}";
         $link = search_template_font_link([$font, $head]) . '<link rel="stylesheet" href="' . e(asset_url_versioned('/assets/css/search_verdant.css')) . '">';
+        if ($t['layout'] === 'verdant_cond') { // condensed Diamond Search on top of Verdant
+            $link .= '<link rel="stylesheet" href="' . e(asset_url_versioned('/assets/css/search_verdant_cond.css')) . '">';
+        }
     } elseif ($t['layout'] === 'ishtara') {
         $d = array_map(fn($s) => $s[1], search_template_layouts()['ishtara']['settings']);
         $s = $t['settings'];

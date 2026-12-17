@@ -1,0 +1,9 @@
+<?php
+/**
+ * templates/search/verdant_cond/results.php — "Verdant-cond" layout: the
+ * same page as Verdant (templates/search/verdant/results.php), so fixes to
+ * Verdant's results page apply here too. Only Diamond Search differs.
+ */
+declare(strict_types=1);
+if (!function_exists('search_template_view')) { http_response_code(404); exit; } // only via modules/user/*.php
+require __DIR__ . '/../verdant/results.php';

@@ -1,0 +1,58 @@
+/*
+ * assets/css/search_verdant_cond.css — "Verdant-cond" layout. Loaded after
+ * search_verdant.css; only makes Verdant's Diamond Search compact
+ * (body.vd.vd-cond). Results / View Cart look exactly like Verdant.
+ * assets/js/search_verdant_cond.js then shrinks the form further if the
+ * window is still too short, so it never needs scrolling.
+ */
+body.vd.vd-cond .site-content { padding-top: 4px; padding-bottom: 4px; }
+body.vd.vd-cond .vd-page { padding: 0 22px 8px; }
+body.vd.vd-cond .vd-form { transform-origin: top center; }
+
+/* title on the same row as the Stone ID box and the buttons */
+body.vd.vd-cond .vd-topbar { margin: 4px 0 10px; gap: 8px 24px; }
+body.vd.vd-cond .vd-topbar .vd-title { margin: 0 auto 0 0; font-size: clamp(30px, 2.3vw, 44px); text-align: left; line-height: 1.1; }
+body.vd.vd-cond .vd-stone input { height: 38px; width: 240px; }
+body.vd.vd-cond .vd-topbar-hint { font-size: 14px; }
+body.vd.vd-cond .vd-btn { height: 40px; min-width: 120px; font-size: 16px; padding: 0 20px; }
+
+/* filters: tighter rows */
+body.vd.vd-cond .vd-grid { row-gap: 10px; column-gap: 40px; }
+body.vd.vd-cond .vd-head { margin-bottom: 4px; min-height: 28px; gap: 6px 14px; }
+body.vd.vd-cond .vd-label { font-size: 18px; }
+body.vd.vd-cond .vd-pills .ds-pill { height: 30px; font-size: 15px; min-width: 50px; }
+body.vd.vd-cond .vd-pills--checks { gap: 8px 24px; }
+body.vd.vd-cond .vd-pills--checks .ds-pill { font-size: 16px; height: auto; }
+body.vd.vd-cond .vd-pills--checks .ds-pill::before { width: 19px; height: 19px; }
+body.vd.vd-cond .vd-fromto input.ds-range-input { height: 32px; width: 110px; font-size: 15px; }
+body.vd.vd-cond .vd-toggle button { height: 32px; font-size: 15px; padding: 0 22px; }
+body.vd.vd-cond .ds-exact-row { margin-top: 6px; font-size: 14px; }
+
+/* shapes: smaller circles */
+body.vd.vd-cond .vd-shapes { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px 6px; }
+body.vd.vd-cond .ds-shape-btn.vd-shape { gap: 5px; }
+body.vd.vd-cond .vd-shape-icon { width: 70px; height: 70px; }
+body.vd.vd-cond .vd-shape-label { font-size: 14px; }
+body.vd.vd-cond .vd-shape-all { font-size: 16px; }
+
+/* ranges, more filters, bottom Search */
+body.vd.vd-cond .vd-range { gap: 10px 20px; }
+body.vd.vd-cond .vd-step { height: 32px; width: 170px; }
+body.vd.vd-cond .vd-text, body.vd.vd-cond .vd-page input.ds-text-input { height: 32px; }
+body.vd.vd-cond .vd-more { margin-top: 10px; }
+body.vd.vd-cond .vd-more-btn { font-size: 15px; gap: 2px; }
+body.vd.vd-cond .vd-more-icon { width: 24px; height: 24px; font-size: 21px; }
+body.vd.vd-cond .vd-advanced { margin-top: 16px; }
+body.vd.vd-cond .vd-bottom { margin-top: 8px; }
+
+@media (max-width: 1500px) {
+    body.vd.vd-cond .vd-label { font-size: 17px; }
+    body.vd.vd-cond .vd-shape-icon { width: 66px; height: 66px; }
+    body.vd.vd-cond .vd-shape-label { font-size: 13px; }
+    body.vd.vd-cond .vd-shapes { grid-template-columns: repeat(auto-fill, minmax(82px, 1fr)); }
+    body.vd.vd-cond .vd-pills .ds-pill { font-size: 14px; }
+}
+/* phones: normal scrolling page, title back on its own line */
+@media (max-width: 720px) {
+    body.vd.vd-cond .vd-topbar .vd-title { width: 100%; margin: 10px 0 4px; text-align: center; }
+}

@@ -23,6 +23,10 @@
  *               serif title (Marcellus), Lato text, round shape icons,
  *               two filters per row, "Your Selection" boxes, List / Grid
  *               results (assets/css/search_verdant.css)
+ *   ishtara   — white page, one bordered card, navy label bars, grey-blue
+ *               option buttons outlined in navy, navy-header Results
+ *               table with light-blue alternate rows, Arial
+ *               (assets/css/search_ishtara.css)
  *   classic   — the design the pages had before that redesign
  *
  * New templates are made from an existing one (same layout, own name
@@ -124,6 +128,25 @@ function search_template_layouts(): array
                 'band'         => ['Table alternate row / header', '#f1f1f1'],
                 'heading_font' => ['Title font', "'Marcellus', Georgia, serif"],
                 'font'         => ['Text font', "'Lato', 'Segoe UI', Arial, sans-serif"],
+            ],
+        ],
+        'ishtara' => [
+            'name' => 'Ishtara',
+            // White page, one bordered card, navy label bars beside each
+            // filter, grey-blue option buttons outlined in navy (navy when
+            // chosen), square shape tiles; Results with navy two-line
+            // buttons and a navy-header table with light-blue rows.
+            'settings' => [
+                'navy'  => ['Main colour (label bars, chosen options, table header)', '#213c7f'],
+                'btn'   => ['Results buttons', '#2c4a8a'],
+                'pill'  => ['Option buttons background', '#d7dce8'],
+                'band'  => ['Table alternate rows', '#c5d3f7'],
+                'link'  => ['Stock no. and certificate links', '#2aa6dc'],
+                'text'  => ['Text colour', '#212529'],
+                'grid'  => ['Table lines', '#4a4a4a'],
+                'line'  => ['Card border and separators', '#e5e5e5'],
+                'page_bg' => ['Page background', '#ffffff'],
+                'font'  => ['Font', 'Arial, Helvetica, sans-serif'],
             ],
         ],
         'classic' => [
@@ -409,6 +432,21 @@ function search_template_head_html(): string
              . '--checkbox-checked:' . $c['primary'] . ';--checkbox-border:' . $c['primary'] . ';--checkbox-bg:' . $c['page_bg'] . ';'
              . "font-family:$font}";
         $link = search_template_font_link([$font, $head]) . '<link rel="stylesheet" href="' . e(asset_url_versioned('/assets/css/search_verdant.css')) . '">';
+    } elseif ($t['layout'] === 'ishtara') {
+        $d = array_map(fn($s) => $s[1], search_template_layouts()['ishtara']['settings']);
+        $s = $t['settings'];
+        $c = [];
+        foreach (['navy', 'btn', 'pill', 'band', 'link', 'text', 'grid', 'line', 'page_bg'] as $k) {
+            $c[$k] = search_template_hex($s[$k] ?? '', $d[$k]);
+        }
+        $font = search_template_font($s['font'] ?? '', $d['font']);
+        $css = 'body.ish{'
+             . "--ish-navy:{$c['navy']};--ish-btn:{$c['btn']};--ish-pill:{$c['pill']};--ish-band:{$c['band']};--ish-link:{$c['link']};"
+             . "--ish-text:{$c['text']};--ish-grid:{$c['grid']};--ish-line:{$c['line']};--ish-page:{$c['page_bg']};"
+             . '--ish-navy-dark:' . search_template_darken($c['navy']) . ';'
+             . '--checkbox-checked:' . $c['navy'] . ';--checkbox-border:' . $c['grid'] . ';--checkbox-bg:#ffffff;'
+             . "font-family:$font}";
+        $link = search_template_font_link([$font]) . '<link rel="stylesheet" href="' . e(asset_url_versioned('/assets/css/search_ishtara.css')) . '">';
     }
     $css .= '.tpl-preview-bar{background:#fff3cd;color:#5c4400;border-bottom:1px solid #e6d27a;padding:6px 16px;font:14px Arial,Helvetica,sans-serif;text-align:center}'
           . '.tpl-preview-bar a{color:#5c4400;font-weight:700}';

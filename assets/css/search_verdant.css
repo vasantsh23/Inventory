@@ -475,6 +475,18 @@ body.vd .vd-paging .rows-per-page select { width: auto; height: 38px; padding: 0
     body.vd table.data-table.results-table td { text-align: left; white-space: normal; }
     body.vd .results-table tr { border-color: #dee2e6; background: var(--vd-page); }
     body.vd .results-table td.rs-media-col--empty { display: none; }
+    /* stacked rows: the tick box cell and media cells must be full width
+       (the desktop 1% width squeezed the tick box out of sight, leaving
+       only "SE…" of its "Select" label) */
+    body.vd .results-table td.results-checkbox-col,
+    body.vd .results-table td.rs-media-col { width: 100%; padding-left: 14px; padding-right: 14px; }
+    body.vd .results-table td.results-checkbox-col { justify-content: space-between; }
+    body.vd .results-table td.results-checkbox-col input[type="checkbox"] { flex: none; }
+    body.vd .results-table tr { width: 100%; }
+    body.vd table.data-table.results-table td { max-width: none; } /* site rule caps cells at 14em */
+    /* no table header on phones, so show the Select All tick box above the rows */
+    body.vd .vd-table .rs-selectall-row { display: flex; margin-bottom: 10px; }
+    body.vd .vd-table .rs-selectall { display: inline-flex; align-items: center; gap: 10px; font-size: 16px; cursor: pointer; }
     body.vd .vd-pages .vd-pg { min-width: 42px; height: 42px; font-size: 16px; }
 }
 

@@ -18,9 +18,9 @@ $hideFooterBar = true;
 $bodyClass = 'vd vd-results compact-footer no-footer-gap';
 $wideContent = true;
 $rsCompany = (string)((get_setup() ?? [])['company'] ?? APP_NAME);
-$copyLabel = (strtok(trim($rsCompany), ' ') ?: 'Copy') . '-Copy';
 $hasRows = $columns !== [] && $total > 0;
 require_once __DIR__ . '/../_parts/verdant_bits.php';
+require_once __DIR__ . '/../../../includes/results_buttons.php'; // Admin → Manage Tables → Results Buttons
 
 require_once __DIR__ . '/../../../includes/header.php';
 ?>
@@ -42,32 +42,33 @@ require_once __DIR__ . '/../../../includes/header.php';
                     <button type="button" class="vd-link" id="clearSelectionBtn">Clear selection</button>
                 <?php endif; ?>
             </div>
+            <?php
+            // Buttons: shown / hidden, named (tooltip) and ordered in Admin → Manage Tables → Results Buttons.
+            $tools = [
+                'inquiry'         => $hasRows ? vd_tool_button('inquiry', 'inquiryBtn', 'mail') : '',
+                'copy'            => $hasRows ? vd_tool_button('copy', 'copyBtn', 'calc') : '',
+                'view_selected'   => $hasRows ? vd_tool_button('view_selected', 'viewSelectedBtn', 'heart') : '',
+                'add_to_cart'     => ($hasRows && $cartEnabled) ? vd_tool_button('add_to_cart', 'addToCartBtn', 'cartplus', '<span class="vd-badge" id="cartCountLabel">' . (int)$cartCount . '</span>') : '',
+                'detailed_report' => $hasRows ? vd_tool_button('detailed_report', 'excelSelectBtn', 'xls') : '',
+                'view_cart'       => $cartEnabled ? vd_tool_link('view_cart', asset_url('/modules/user/view_results.php'), 'cart') : '',
+                'complete_stock'  => $columns !== [] ? vd_tool_link('complete_stock', '?export=xlsx_all', 'download') : '',
+            ];
+            // the Modify pill always closes the row (after the icons)
+            $pill = ['modify_filter' => '<a class="vd-btn vd-btn--solid vd-btn--sm" href="' . e(asset_url('/modules/user/diamond_search.php') . '?restore=1') . '">' . rb_label('modify_filter', false) . ' ' . vd_icon('search') . '</a>'];
+            ?>
             <div class="vd-tools">
-                <?php if ($hasRows): ?>
-                    <button type="button" class="vd-icon-btn" id="inquiryBtn" title="Inquiry for the selected stones" aria-label="Inquiry"><?= vd_icon('mail') ?></button>
-                    <button type="button" class="vd-icon-btn" id="copyBtn" title="<?= e($copyLabel) ?> (selected)" aria-label="<?= e($copyLabel) ?>"><?= vd_icon('calc') ?></button>
-                    <button type="button" class="vd-icon-btn" id="viewSelectedBtn" title="View selected" aria-label="View selected"><?= vd_icon('heart') ?></button>
-                    <?php if ($cartEnabled): ?>
-                        <button type="button" class="vd-icon-btn" id="addToCartBtn" title="Add the selected stones to the cart" aria-label="Add to cart"><?= vd_icon('cartplus') ?><span class="vd-badge" id="cartCountLabel"><?= (int)$cartCount ?></span></button>
-                    <?php endif; ?>
-                    <button type="button" class="vd-icon-btn" id="excelSelectBtn" title="Excel (selected)" aria-label="Excel (selected)"><?= vd_icon('xls') ?></button>
-                <?php endif; ?>
-                <?php if ($cartEnabled): ?>
-                    <a class="vd-icon-btn" href="<?= e(asset_url('/modules/user/view_results.php')) ?>" title="View cart" aria-label="View cart"><?= vd_icon('cart') ?></a>
-                <?php endif; ?>
-                <?php if ($columns !== []): ?>
-                    <a class="vd-icon-btn" href="?export=xlsx_all" title="Complete stock (Excel)" aria-label="Complete stock"><?= vd_icon('download') ?></a>
-                <?php endif; ?>
-                <a class="vd-btn vd-btn--solid vd-btn--sm" href="<?= e(asset_url('/modules/user/diamond_search.php') . '?restore=1') ?>">Modify Search <?= vd_icon('search') ?></a>
+                <?= implode("\n                ", array_merge(rb_sort($tools), rb_sort($pill))) ?>
             </div>
         </div>
 
         <?php if ($canMemo && $resultsError === ''): ?>
             <div class="vd-memo">
                 <?php $pickerClass = 'vd-customer'; require __DIR__ . '/../_parts/customer_picker.php'; ?>
-                <button type="button" class="vd-btn vd-btn--line vd-btn--sm" id="memo1Btn">Memo-1</button>
-                <button type="button" class="vd-btn vd-btn--line vd-btn--sm" id="memo3Btn">Memo-3</button>
-                <a class="vd-btn vd-btn--line vd-btn--sm" href="<?= e(asset_url('/modules/user/customer_form.php?return=results')) ?>">+ Customer</a>
+                <?= implode("\n", rb_sort([
+                    'memo1'        => '<button type="button" class="vd-btn vd-btn--line vd-btn--sm" id="memo1Btn">' . rb_label('memo1', false) . '</button>',
+                    'memo3'        => '<button type="button" class="vd-btn vd-btn--line vd-btn--sm" id="memo3Btn">' . rb_label('memo3', false) . '</button>',
+                    'add_customer' => '<a class="vd-btn vd-btn--line vd-btn--sm" href="' . e(asset_url('/modules/user/customer_form.php?return=results')) . '">+ ' . rb_label('add_customer', false) . '</a>',
+                ])) ?>
             </div>
         <?php endif; ?>
 
@@ -100,7 +101,7 @@ require_once __DIR__ . '/../../../includes/header.php';
         <?php endif; ?>
     </section>
 
-    <?php if ($hasRows) { require __DIR__ . '/../_parts/inquiry_modal.php'; } ?>
+    <?php if ($hasRows && rb_on('inquiry')) { require __DIR__ . '/../_parts/inquiry_modal.php'; } ?>
     <script src="<?= e(asset_url_versioned('/assets/js/memo_actions.js')) ?>"></script>
     <script src="<?= e(asset_url_versioned('/assets/js/results_fit.js')) ?>"></script>
     <script src="<?= e(asset_url_versioned('/assets/js/results_toolbar.js')) ?>"></script>

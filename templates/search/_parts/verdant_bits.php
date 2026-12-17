@@ -75,3 +75,19 @@ function vd_pagination(int $page, int $totalPages, callable $urlFor): void
     echo $item('&raquo;', $page < $totalPages ? $totalPages : null, 'Last page');
     echo '</nav>';
 }
+
+/** Round icon button; its tooltip is the button's label from Results Buttons. */
+function vd_tool_button(string $key, string $id, string $icon, string $extra = '', string $type = 'button'): string
+{
+    $text = rb_text($key);
+    return '<button type="' . e($type) . '" class="vd-icon-btn"' . ($id !== '' ? ' id="' . e($id) . '"' : '')
+        . ' title="' . e($text) . '" aria-label="' . e($text) . '">' . vd_icon($icon) . $extra . '</button>';
+}
+
+/** Round icon link; tooltip from Results Buttons. */
+function vd_tool_link(string $key, string $href, string $icon): string
+{
+    $text = rb_text($key);
+    return '<a class="vd-icon-btn" href="' . e($href) . '" title="' . e($text) . '" aria-label="' . e($text) . '">' . vd_icon($icon) . '</a>';
+}
+

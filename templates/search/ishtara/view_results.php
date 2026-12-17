@@ -13,7 +13,7 @@ $hideFooterBar = true;
 $bodyClass = 'ish ish-results compact-footer no-footer-gap';
 $wideContent = true;
 $rsCompany = (string)((get_setup() ?? [])['company'] ?? APP_NAME);
-$copyLabel = (strtok(trim($rsCompany), ' ') ?: 'Copy') . '-Copy';
+$copyLabel = 'Copy'; // label of the Copy button
 $btnClass = 'ish-tool';
 require_once __DIR__ . '/../_parts/ishtara_bits.php';
 
@@ -25,7 +25,6 @@ require_once __DIR__ . '/../../../includes/header.php';
             <div class="ish-tool-row">
                 <?php if ($total > 0): ?>
                     <?= ish_button('exportExcelBtn', 'report', 'Detailed<br>Report', ' title="Excel of the selected stones"') ?>
-                    <?= ish_button('inquiryBtn', 'mail', 'Inquiry<br>(Selected)') ?>
                     <?= ish_button('copyBtn', 'copy', e($copyLabel)) ?>
                     <?= ish_button('markupCopyBtn', 'percent', 'Markup<br>Copy') ?>
                 <?php endif; ?>
@@ -62,7 +61,6 @@ require_once __DIR__ . '/../../../includes/header.php';
         <?php endif; ?>
     </section>
 
-    <?php if ($total > 0 && $columns !== []) { require __DIR__ . '/../_parts/inquiry_modal.php'; } ?>
     <script src="<?= e(asset_url_versioned('/assets/js/memo_actions.js')) ?>"></script>
     <script src="<?= e(asset_url_versioned('/assets/js/results_fit.js')) ?>"></script>
     <script src="<?= e(asset_url_versioned('/assets/js/results_toolbar.js')) ?>"></script>

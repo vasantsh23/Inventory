@@ -17,7 +17,7 @@ $hideFooterBar = true;
 $bodyClass = 'ish ish-results compact-footer no-footer-gap';
 $wideContent = true;
 $rsCompany = (string)((get_setup() ?? [])['company'] ?? APP_NAME);
-$copyLabel = (strtok(trim($rsCompany), ' ') ?: 'Copy') . '-Copy';
+$copyLabel = 'Copy'; // label of the Copy button
 $hasRows = $columns !== [] && $total > 0;
 require_once __DIR__ . '/../_parts/ishtara_bits.php';
 
@@ -43,7 +43,6 @@ require_once __DIR__ . '/../../../includes/header.php';
                 <a class="ish-tool" href="<?= e(asset_url('/modules/user/diamond_search.php') . '?restore=1') ?>"><span class="ish-tool-in"><?= ish_icon('filter') ?> Modify<br>Filter</span></a>
                 <?php if ($hasRows): ?>
                     <?= ish_button('viewSelectedBtn', 'eye', 'View<br>(Selected)') ?>
-                    <?= ish_button('inquiryBtn', 'mail', 'Inquiry<br>(Selected)') ?>
                     <?= ish_button('copyBtn', 'copy', e($copyLabel)) ?>
                     <?php if ($cartEnabled): ?>
                         <button type="button" class="ish-tool" id="addToCartBtn"><span class="ish-tool-in"><?= ish_icon('cart') ?> Add to Cart<br>(<span id="cartCountLabel"><?= (int)$cartCount ?></span>)</span></button>
@@ -84,7 +83,6 @@ require_once __DIR__ . '/../../../includes/header.php';
         <?php endif; ?>
     </section>
 
-    <?php if ($hasRows) { require __DIR__ . '/../_parts/inquiry_modal.php'; } ?>
     <script src="<?= e(asset_url_versioned('/assets/js/memo_actions.js')) ?>"></script>
     <script src="<?= e(asset_url_versioned('/assets/js/results_fit.js')) ?>"></script>
     <script src="<?= e(asset_url_versioned('/assets/js/results_toolbar.js')) ?>"></script>

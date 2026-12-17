@@ -21,7 +21,7 @@ require_once __DIR__ . '/media_icons.php';
 function results_table_extra_fields(array $columns): array
 {
     $valid = get_maindata_columns();
-    $extra = ['avail', 'notforweb', 'Lab', 'CertificateNo', 'StockNo', 'Weight', 'totamt', 'Rap'];
+    $extra = ['avail', 'notforweb', 'Lab', 'CertificateNo', 'StockNo', 'Weight', 'totamt', 'Rap', 'RapOff', 'Price'];
     // The Ishtara layout's phone view shows each stone as a card with
     // these details, whether or not they are Results columns.
     require_once __DIR__ . '/../search_templates.php';
@@ -39,6 +39,50 @@ function results_table_extra_fields(array $columns): array
 }
 
 /**
+ * The field behind the Results table's discount column ("%", "Disc",
+ * "Disc %", "Dis.", "Rap Off" …), or null if there is none.
+ */
+function results_discount_field(array $columns): ?string
+{
+    foreach ($columns as $col) {
+        $lbl = strtolower(trim((string)($col['label'] ?? '')));
+        if ($lbl === '%' || preg_match('/^(dis|disc|discount|rap ?off|back)\b|disc ?%|dis\.? ?%/', $lbl)) {
+            return (string)$col['field'];
+        }
+    }
+    return null;
+}
+
+/**
+ * Rap list price per carat of a stone, worked out the same way the table
+ * shows it: from the discount column (price = rap × (1 + disc%)) when
+ * there is one, else the Rap field, else RapOff when it holds a price
+ * (over 100) or a discount (−100…100). 0 when it can't be known.
+ */
+function results_rap_per_carat(array $row, ?string $discField): float
+{
+    $price = is_numeric($row['Price'] ?? null) ? (float)$row['Price'] : 0.0;
+    $fromDisc = fn(float $d): float => ($price > 0 && $d > -100.0) ? $price / (1 + $d / 100) : 0.0;
+    if ($discField !== null && is_numeric($row[$discField] ?? null) && abs((float)$row[$discField]) <= 100) {
+        $r = $fromDisc((float)$row[$discField]);
+        if ($r > 0) {
+            return $r;
+        }
+    }
+    if (is_numeric($row['Rap'] ?? null) && (float)$row['Rap'] > 0) {
+        return (float)$row['Rap'];
+    }
+    if (is_numeric($row['RapOff'] ?? null)) {
+        $v = (float)$row['RapOff'];
+        if ($v > 100) {
+            return $v; // RapOff holding the Rap price
+        }
+        return $fromDisc($v);
+    }
+    return 0.0;
+}
+
+/**
  * @param array $opts total (int), persist (bool: remember ticks across
  *                    pages — Results only), reset (bool: start with no
  *                    ticks — a fresh search), toolbarExtra (HTML shown
@@ -50,6 +94,7 @@ function render_results_table(array $columns, array $rows, array $mediaLinks, ar
     $persist = !empty($opts['persist']);
     $reset = !empty($opts['reset']);
     $emptyRow = ['image' => null, 'video' => null, 'handvideo' => null, 'infovideo' => null, 'cert' => null];
+    $discField = results_discount_field($columns);
     $colCount = 1 + count($columns) + (in_array('StockNo', array_column($columns, 'field'), true) ? count(media_icon_defs()) : 0);
     ?>
     <div class="rs-summary" aria-live="polite">
@@ -86,7 +131,7 @@ function render_results_table(array $columns, array $rows, array $mediaLinks, ar
                     $rowCertUrl = $rowMedia['cert'];
                     $weight = is_numeric($row['Weight'] ?? null) ? (float)$row['Weight'] : 0.0;
                     $amount = isset($row['totamt']) && is_numeric($row['totamt']) ? ds_display_amount($row['totamt']) : 0.0;
-                    $rapValue = is_numeric($row['Rap'] ?? null) ? round((float)$row['Rap'] * $weight, 2) : 0.0; // Rap list value of the stone
+                    $rapValue = round(results_rap_per_carat($row, $discField) * $weight, 2); // Rap list value of the stone (Verdant: Avg Disc %)
                 ?>
                     <tr>
                         <td class="results-checkbox-col" data-label="Select">

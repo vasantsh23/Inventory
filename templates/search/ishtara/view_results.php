@@ -16,6 +16,7 @@ $rsCompany = (string)((get_setup() ?? [])['company'] ?? APP_NAME);
 $copyLabel = 'Copy'; // label of the Copy button
 $btnClass = 'ish-tool';
 require_once __DIR__ . '/../_parts/ishtara_bits.php';
+require_once __DIR__ . '/../_parts/ishtara_cards.php';
 
 require_once __DIR__ . '/../../../includes/header.php';
 ?>
@@ -24,20 +25,20 @@ require_once __DIR__ . '/../../../includes/header.php';
             <h1 class="ish-view-title"><?= e($viewTitle) ?></h1>
             <div class="ish-tool-row">
                 <?php if ($total > 0): ?>
-                    <?= ish_button('exportExcelBtn', 'report', 'Detailed<br>Report', ' title="Excel of the selected stones"') ?>
+                    <?= ish_button('exportExcelBtn', 'report', 'Detailed <br>Report', ' title="Excel of the selected stones"') ?>
                     <?= ish_button('copyBtn', 'copy', e($copyLabel)) ?>
-                    <?= ish_button('markupCopyBtn', 'percent', 'Markup<br>Copy') ?>
+                    <?= ish_button('markupCopyBtn', 'percent', 'Markup <br>Copy') ?>
                 <?php endif; ?>
-                <a class="ish-tool" href="<?= e(asset_url('/modules/user/results.php')) ?>"><span class="ish-tool-in"><?= ish_icon('back') ?> Back to<br>Results</span></a>
-                <a class="ish-tool" href="<?= e(asset_url('/modules/user/diamond_search.php') . '?restore=1') ?>"><span class="ish-tool-in"><?= ish_icon('filter') ?> Modify<br>Filter</span></a>
+                <a class="ish-tool" href="<?= e(asset_url('/modules/user/results.php')) ?>"><span class="ish-tool-in"><?= ish_icon('back') ?> Back to <br>Results</span></a>
+                <a class="ish-tool" href="<?= e(asset_url('/modules/user/diamond_search.php') . '?restore=1') ?>"><span class="ish-tool-in"><?= ish_icon('filter') ?> Modify <br>Filter</span></a>
                 <?php if ($cartEnabled && $showSelected): ?>
-                    <a class="ish-tool" href="<?= e(asset_url('/modules/user/view_results.php')) ?>"><span class="ish-tool-in"><?= ish_icon('cart') ?> View<br>Cart</span></a>
+                    <a class="ish-tool" href="<?= e(asset_url('/modules/user/view_results.php')) ?>"><span class="ish-tool-in"><?= ish_icon('cart') ?> View <br>Cart</span></a>
                 <?php endif; ?>
                 <?php if ($total > 0 && !$showSelected): ?>
                     <form method="post" action="<?= e(asset_url('/modules/user/view_results.php')) ?>" class="rs-inline-form" data-confirm="Clear your entire cart? This cannot be undone.">
                         <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                         <input type="hidden" name="action" value="clear_cart">
-                        <button type="submit" class="ish-tool"><span class="ish-tool-in"><?= ish_icon('trash') ?> Clear<br>Cart</span></button>
+                        <button type="submit" class="ish-tool"><span class="ish-tool-in"><?= ish_icon('trash') ?> Clear <br>Cart</span></button>
                     </form>
                 <?php endif; ?>
             </div>
@@ -58,6 +59,7 @@ require_once __DIR__ . '/../../../includes/header.php';
                     'toolbarExtra' => '<button type="button" class="rs-link-btn" id="clearSelectionBtn">Clear selection</button>',
                 ]); ?>
             </div>
+            <?php ish_render_cards($rows, $mediaLinks); /* phones: one card per stone */ ?>
         <?php endif; ?>
     </section>
 

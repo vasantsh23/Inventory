@@ -21,9 +21,17 @@ require_once __DIR__ . '/media_icons.php';
 function results_table_extra_fields(array $columns): array
 {
     $valid = get_maindata_columns();
+    $extra = ['avail', 'notforweb', 'Lab', 'CertificateNo', 'StockNo', 'Weight', 'totamt', 'Rap'];
+    // The Ishtara layout's phone view shows each stone as a card with
+    // these details, whether or not they are Results columns.
+    require_once __DIR__ . '/../search_templates.php';
+    if ((search_template_current()['layout'] ?? '') === 'ishtara') {
+        $extra = array_merge($extra, ['Shape', 'Color', 'Clarity', 'CutGrade', 'Polish', 'Symmetry',
+            'FluorescenceIntensity', 'Measurements', 'Price', 'RapOff', 'location']);
+    }
     return array_values(array_diff(
         array_intersect(
-            array_unique(array_merge(['avail', 'notforweb', 'Lab', 'CertificateNo', 'StockNo', 'Weight', 'totamt', 'Rap'], media_placeholder_fields())),
+            array_unique(array_merge($extra, media_placeholder_fields())),
             $valid
         ),
         array_column($columns, 'field')

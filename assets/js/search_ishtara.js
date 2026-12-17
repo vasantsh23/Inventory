@@ -8,6 +8,9 @@
  *   page.
  * Results / View Cart: a Select All tick box in the table's first header
  *   cell, mirroring #memoSelectAll (which memo_actions.js drives).
+ *   Phones: each stone card's tick box drives the table's tick box for
+ *   that stone (the table is hidden there but still does the work), and
+ *   the bottom "View(Selected)" bar clicks the real View (Selected) button.
  */
 (function () {
     'use strict';
@@ -56,11 +59,56 @@
         return;
     }
 
-    // ------------------------------------------------ Results: Select All in the header
+    // ------------------------------------------------ Results: phone cards
     var table = document.querySelector('.ish-table table.results-table');
+    if (!table) {
+        return;
+    }
+    var rowBox = function (id) {
+        var boxes = table.querySelectorAll('.memo-row-select');
+        for (var i = 0; i < boxes.length; i++) {
+            if (boxes[i].value === id) {
+                return boxes[i];
+            }
+        }
+        return null;
+    };
+    var cardBoxes = document.querySelectorAll('.ish-card-select');
+    cardBoxes.forEach(function (cb) {
+        cb.addEventListener('change', function () {
+            var real = rowBox(cb.getAttribute('data-id'));
+            if (real && real.checked !== cb.checked) {
+                real.checked = cb.checked;
+                real.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+        });
+    });
+    var syncCards = function () {
+        cardBoxes.forEach(function (cb) {
+            var real = rowBox(cb.getAttribute('data-id'));
+            if (real) {
+                cb.checked = real.checked;
+                cb.closest('.ish-cardrow').classList.toggle('is-ticked', real.checked);
+            }
+        });
+    };
+    document.querySelectorAll('[data-ish-click]').forEach(function (b) {
+        b.addEventListener('click', function () {
+            var target = document.getElementById(b.getAttribute('data-ish-click'));
+            if (target) {
+                target.click();
+            }
+        });
+    });
+    window.addEventListener('pageshow', function () { window.setTimeout(syncCards, 0); });
+
+    // ------------------------------------------------ Results: Select All in the header
     var selectAll = document.getElementById('memoSelectAll');
-    var headCell = table && table.querySelector('thead th.results-checkbox-col');
-    if (!table || !selectAll || !headCell) {
+    var headCell = table.querySelector('thead th.results-checkbox-col');
+    if (!selectAll || !headCell) {
+        document.addEventListener('change', function () { window.setTimeout(syncCards, 0); });
+        document.addEventListener('click', function () { window.setTimeout(syncCards, 0); });
+        syncCards();
         return;
     }
     var proxy = document.createElement('input');
@@ -74,6 +122,7 @@
     });
 
     function refresh() {
+        syncCards();
         var rows = table.querySelectorAll('.memo-row-select');
         var ticked = table.querySelectorAll('.memo-row-select:checked').length;
         proxy.checked = rows.length > 0 && ticked === rows.length;

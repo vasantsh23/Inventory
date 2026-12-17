@@ -36,3 +36,26 @@
         }
     });
 })();
+
+/*
+ * Live page frames: each page is drawn at 1920 × 1080 and scaled down to
+ * the width of its box (CSS variable --stp-scale).
+ */
+(function () {
+    'use strict';
+    var boxes = document.querySelectorAll('.stp-frame');
+    if (!boxes.length) {
+        return;
+    }
+    function scale() {
+        boxes.forEach(function (box) {
+            box.style.setProperty('--stp-scale', String(box.clientWidth / 1920));
+        });
+    }
+    scale();
+    window.addEventListener('resize', scale);
+    if (window.ResizeObserver) {
+        var ro = new ResizeObserver(scale);
+        boxes.forEach(function (b) { ro.observe(b); });
+    }
+})();

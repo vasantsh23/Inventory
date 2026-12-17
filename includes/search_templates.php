@@ -235,6 +235,20 @@ function search_template_current(): array
     // Admin-only preview, remembered for the session.
     $user = function_exists('current_user') ? current_user() : null;
     $isAdmin = $user !== null && in_array('admin', modules_for_level((int)($user['level'] ?? 0)), true);
+
+    // Admin → Search Templates shows each template's pages live in a small
+    // frame: ?tpl_view=<key> applies that template to this one request only
+    // (nothing remembered, no preview bar) and lets this site frame it.
+    if ($isAdmin && isset($_GET['tpl_view'])) {
+        $t = search_template_get((string)$_GET['tpl_view']);
+        if ($t !== null) {
+            if (!headers_sent()) {
+                header('X-Frame-Options: SAMEORIGIN');
+            }
+            $t['previewing'] = false;
+            return $current = $t;
+        }
+    }
     if ($isAdmin && isset($_GET['tpl_preview'])) {
         $want = (string)$_GET['tpl_preview'];
         if ($want === 'off') {

@@ -12,9 +12,9 @@
  */
 
 body.ish { background: var(--ish-page); color: var(--ish-text); color-scheme: light; }
-body.ish .site-content { background: var(--ish-page); }
+body.ish .site-content { background: var(--ish-page); padding-top: 6px; padding-bottom: 8px; }
 body.ish [hidden] { display: none !important; }
-body.ish .ish-page { max-width: 1540px; margin: 0 auto; padding: 30px 20px 40px; background: transparent; border: 0; box-shadow: none; color: var(--ish-text); }
+body.ish .ish-page { max-width: 1540px; margin: 0 auto; padding: 12px 20px 16px; background: transparent; border: 0; box-shadow: none; color: var(--ish-text); }
 body.ish .ish-page--results { max-width: none; padding: 16px 18px 40px; }
 
 /* shared navy buttons */
@@ -23,7 +23,7 @@ body.ish .ish-btn, body.ish .ish-small-btn {
     margin: 0; border: 0; border-radius: 4px; cursor: pointer;
     background: var(--ish-navy); color: #fff; font-family: inherit; text-decoration: none;
 }
-body.ish .ish-btn { height: 38px; padding: 0 13px; font-size: 20px; letter-spacing: 1px; }
+body.ish .ish-btn { height: 34px; padding: 0 12px; font-size: 18px; letter-spacing: 1px; }
 body.ish .ish-btn--small { height: 34px; font-size: 16px; }
 body.ish .ish-btn:hover, body.ish .ish-small-btn:hover, body.ish .ish-submit:hover { background: var(--ish-navy-dark); }
 body.ish .ish-btn:focus-visible, body.ish .ish-small-btn:focus-visible, body.ish .ish-submit:focus-visible,
@@ -31,29 +31,29 @@ body.ish .ish-tool:focus-visible { outline: 2px solid var(--ish-link); outline-o
 
 /* ============================================================ SEARCH */
 body.ish .ish-card {
-    margin: 0; padding: 26px 18px 6px;
+    margin: 0; padding: 12px 16px 4px;
     background: var(--ish-page); border: 2px solid var(--ish-line); border-radius: 4px;
 }
-body.ish .ish-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin: 0 0 8px; }
-body.ish .ish-update { font-size: 20px; color: #222; }
+body.ish .ish-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 20px; margin: 0 0 4px; }
+body.ish .ish-update { font-size: 18px; color: #222; }
 body.ish .ish-empty { margin: 8px 0; color: #555; font-style: italic; }
 
 body.ish .ish-row.ds-section {
-    display: grid; grid-template-columns: 212px minmax(0, 1fr); column-gap: 38px; align-items: start;
-    margin: 0; padding: 10px 0; border: 0; border-bottom: 2px solid var(--ish-line); border-radius: 0;
+    display: grid; grid-template-columns: 212px minmax(0, 1fr); column-gap: 30px; align-items: start;
+    margin: 0; padding: 6px 0; border: 0; border-bottom: 2px solid var(--ish-line); border-radius: 0;
     background: transparent; box-shadow: none;
 }
 body.ish .ish-label-col { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
 body.ish .ish-label {
-    display: flex; align-items: center; justify-content: center; width: 100%; min-height: 55px; margin: 0; padding: 4px 30px;
-    background: var(--ish-navy); color: #fff; font-family: inherit; font-size: 20px; font-weight: 700; line-height: 1.15; text-align: center;
+    display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; margin: 0; padding: 3px 30px;
+    background: var(--ish-navy); color: #fff; font-family: inherit; font-size: 19px; font-weight: 700; line-height: 1.15; text-align: center;
     border: 0; border-radius: 0; text-transform: none; letter-spacing: 0;
 }
-body.ish .ish-row--wide .ish-label { min-height: 55px; }
-body.ish .ish-small-btn.ds-section-reset-btn { text-transform: none !important; position: static; width: auto; height: auto; padding: 5px 13px; font-size: 18px; letter-spacing: .5px; line-height: 1.2; }
+body.ish .ish-row--wide .ish-label { min-height: 44px; }
+body.ish .ish-small-btn.ds-section-reset-btn { text-transform: none !important; position: static; width: auto; height: auto; padding: 3px 12px; font-size: 16px; letter-spacing: .5px; line-height: 1.2; }
 /* the ↺ Reset diamond_search.js adds into each label bar */
 body.ish .ds-section-reset-btn--auto {
-    position: absolute; top: 0; right: 0; width: 30px; height: 55px; margin: 0; padding: 0;
+    position: absolute; top: 0; right: 0; width: 30px; height: 44px; margin: 0; padding: 0;
     display: flex; align-items: center; justify-content: center; border: 0; border-radius: 0;
     background: transparent; color: rgba(255, 255, 255, .7); font-size: 0; line-height: 0; cursor: pointer;
 }
@@ -62,12 +62,12 @@ body.ish .ds-section-reset-btn--auto:hover, body.ish .ds-section-reset-btn--auto
 body.ish .ish-label-col--empty { min-height: 1px; }
 
 body.ish .ish-options { min-width: 0; }
-body.ish .ish-pills { display: flex; flex-wrap: wrap; gap: 8px 6px; }
+body.ish .ish-pills { display: flex; flex-wrap: wrap; gap: 6px 6px; }
 body.ish .ish-pills .ds-pill {
     flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
-    min-width: 70px; height: 46px; margin: 0; padding: 0 9px;
+    min-width: 64px; height: 40px; margin: 0; padding: 0 10px;
     background: var(--ish-pill); color: #111; border: 1px solid var(--ish-navy); border-radius: 4px;
-    font-family: inherit; font-size: 18px; font-weight: 700; line-height: 1; white-space: nowrap;
+    font-family: inherit; font-size: 17px; font-weight: 700; line-height: 1; white-space: nowrap;
     box-shadow: none; cursor: pointer; user-select: none; text-transform: none;
 }
 body.ish .ish-pills .ds-pill:hover { background: color-mix(in srgb, var(--ish-pill) 75%, var(--ish-navy)); }
@@ -79,18 +79,18 @@ body.ish .ish-pills .ds-pill:focus-within { outline: 2px solid var(--ish-link); 
 body.ish .ish-pills .ds-pill.ds-pill-disabled { opacity: .45; cursor: not-allowed; }
 body.ish .ish-pills--fill { gap: 8px 16px; }
 body.ish .ish-pills--fill .ds-pill { flex: 1 0 auto; min-width: 62px; }
-body.ish .ish-row--wide .ish-pills { padding-top: 4px; }
+body.ish .ish-row--wide .ish-pills { padding-top: 2px; }
 
 /* Carat: two rows of ranges with From / To boxes at the right */
-body.ish .ish-carat-wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; }
+body.ish .ish-carat-wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 24px; }
 body.ish .ish-carat-wrap > .ish-pills { flex: 1 1 auto; min-width: 0; }
-body.ish .ish-carat-wrap > .ish-pills--carat { flex: 1 1 760px; gap: 8px 10px; max-width: 960px; }
+body.ish .ish-carat-wrap > .ish-pills--carat { flex: 1 1 760px; gap: 6px 8px; max-width: 1000px; }
 body.ish .ish-pills--carat .ds-pill { min-width: 92px; padding: 0 8px; }
 body.ish .ish-range { display: flex; flex-wrap: wrap; gap: 6px; }
 body.ish .ish-range input.ds-range-input {
-    flex: none; width: 110px; min-width: 0; height: 48px; margin: 0; padding: 0 14px;
+    flex: none; width: 110px; min-width: 0; height: 42px; margin: 0; padding: 0 12px;
     background: #fff; color: var(--ish-text); border: 1px solid #ccc; border-radius: 2px;
-    font-family: inherit; font-size: 20px;
+    font-family: inherit; font-size: 18px;
 }
 body.ish .ish-range input.ds-text-input { width: 320px; }
 body.ish .ish-range input::placeholder { color: #aaa; opacity: 1; }
@@ -100,35 +100,35 @@ body.ish .ish-range input:focus { outline: 0; border-color: var(--ish-navy); box
 body.ish .ish-shapes { display: flex; flex-wrap: wrap; gap: 6px; }
 body.ish .ds-shape-btn.ish-shape {
     position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    width: 95px; height: 100px; margin: 0; padding: 4px;
+    width: 80px; height: 80px; margin: 0; padding: 3px;
     background: var(--ish-pill); border: 1px solid var(--ish-navy); border-radius: 4px; box-shadow: none; cursor: pointer;
 }
-body.ish .ish-shape img { display: block; width: 86px; height: 86px; object-fit: contain; }
+body.ish .ish-shape img { display: block; width: 72px; height: 72px; object-fit: contain; }
 body.ish .ish-shape-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-body.ish .ish-shape-all { font-size: 36px; color: #111; font-weight: 400; }
-body.ish .ish-shape-text { font-family: Georgia, serif; font-size: 17px; color: #111; text-transform: uppercase; text-align: center; line-height: 1.1; }
+body.ish .ish-shape-all { font-size: 30px; color: #111; font-weight: 400; }
+body.ish .ish-shape-text { font-family: Georgia, serif; font-size: 15px; color: #111; text-transform: uppercase; text-align: center; line-height: 1.1; }
 body.ish .ish-shape:hover { background: color-mix(in srgb, var(--ish-pill) 80%, var(--ish-navy)); }
 body.ish .ish-shape.ds-selected { background: var(--ish-navy); border-color: var(--ish-navy-dark); }
 body.ish .ish-shape.ds-selected img { filter: invert(1) brightness(2); }
 body.ish .ish-shape.ds-selected .ish-shape-all, body.ish .ish-shape.ds-selected .ish-shape-text { color: #fff; }
 body.ish .ish-shape:focus-within { outline: 2px solid var(--ish-link); outline-offset: 2px; }
 
-/* Cut / Polish / Sym on the left, Fluorescence / Certification on the right */
+/* Two filters to a row: Location | Availability, Cut / Polish / Sym | Fluorescence / Certification */
 body.ish .ish-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 38px; border-bottom: 2px solid var(--ish-line); }
 body.ish .ish-col { min-width: 0; display: flex; flex-direction: column; }
 body.ish .ish-col--right { justify-content: center; }
-body.ish .ish-cols .ish-row.ds-section { border-bottom: 0; padding: 8px 0 12px; }
+body.ish .ish-cols .ish-row.ds-section { border-bottom: 0; padding: 6px 0; }
 body.ish .ish-row--presets.ds-section { padding-top: 0; }
 
 /* Nat Fancy Color "Exact" */
 body.ish .ds-exact-row { margin-top: 8px; font-size: 16px; color: #222; }
 body.ish .ds-exact-hint { color: #666; font-size: 14px; }
 
-body.ish .ish-advanced-row { display: flex; justify-content: center; padding: 14px 0 0; }
+body.ish .ish-advanced-row { display: flex; justify-content: center; padding: 8px 0 0; }
 body.ish .ish-advanced { border-top: 2px solid var(--ish-line); margin-top: 14px; }
-body.ish .ish-submit-row { display: flex; justify-content: center; padding: 22px 0 6px; }
+body.ish .ish-submit-row { display: flex; justify-content: center; padding: 10px 0 6px; }
 body.ish .ish-submit {
-    width: 250px; height: 48px; margin: 0; border: 0; border-radius: 2px; cursor: pointer;
+    width: 250px; height: 44px; margin: 0; border: 0; border-radius: 2px; cursor: pointer;
     background: var(--ish-navy); color: #fff; font-family: inherit; font-size: 20px; font-weight: 700; letter-spacing: 3px;
 }
 
@@ -266,3 +266,14 @@ body.ish .ish-pills .ds-pill.ds-selected, body.ish .ish-shape.ds-selected { back
 body.ish .ish-tool { background-color: var(--ish-btn) !important; color: #fff !important; }
 body.ish table.data-table.results-table th { background-color: var(--ish-navy) !important; color: #fff !important; }
 body.ish .results-table .results-stockno-link, body.ish .results-table .rs-cert-link, body.ish a.ish-page { color: var(--ish-link) !important; }
+
+/* Results header: navy with white text. The :not(#ish-x) part makes these
+   rules outrank any site-wide table / sticky-header styling. */
+body.ish table.results-table thead th:not(#ish-x),
+body.ish table.results-table thead tr:not(#ish-x) > th {
+    background: var(--ish-navy) !important; background-color: var(--ish-navy) !important;
+    color: #fff !important; opacity: 1 !important;
+}
+body.ish table.results-table thead th:not(#ish-x) *,
+body.ish table.results-table thead th:not(#ish-x) .media-icon { color: #fff !important; opacity: 1 !important; }
+body.ish table.results-table thead:not(#ish-x), body.ish table.results-table thead tr:not(#ish-x) { background: var(--ish-navy) !important; }

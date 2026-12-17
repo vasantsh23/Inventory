@@ -8,12 +8,12 @@
  *   Dashboard · Preview · Make live · New template from this
  *   (+ Edit colours / Delete for your own templates), then the list of
  *   templates. Click a template to select it: the buttons act on the
- *   selected one, and the right side shows a picture of its Diamond
+ *   selected one, and the right side shows its Diamond
  *   Search page with its Results page below.
  *
- * Pictures: assets/img/search_templates/<template key>-search.jpg and
- * -results.jpg. A template without its own pictures (e.g. one you made)
- * shows the pictures of its layout (<layout>-search.jpg …).
+ * The two pages are shown live (scaled-down frames of the real pages,
+ * ?tpl_view=<key> — see search_template_current()), so they always show
+ * the current design, colours and data.
  */
 declare(strict_types=1);
 
@@ -86,26 +86,6 @@ if (!isset($templates[$selKey])) {
     }
 }
 $sel = $templates[$selKey] ?? null;
-
-/** Picture of a template's page ($kind 'search' or 'results'): its own, else its layout's. */
-function stp_picture(array $t, string $kind): ?string
-{
-    $dir = '/assets/img/search_templates/';
-    foreach ([$t['key'], $t['layout']] as $name) {
-        $name = preg_replace('/[^A-Za-z0-9_-]/', '', (string)$name);
-        if ($name !== '' && is_file(__DIR__ . '/../..' . $dir . $name . '-' . $kind . '.jpg')) {
-            return asset_url_versioned($dir . $name . '-' . $kind . '.jpg');
-        }
-    }
-    return null;
-}
-
-/** true when the picture shown is the layout's, not the template's own. */
-function stp_picture_is_layouts(array $t): bool
-{
-    $key = preg_replace('/[^A-Za-z0-9_-]/', '', (string)$t['key']);
-    return !is_file(__DIR__ . '/../../assets/img/search_templates/' . $key . '-search.jpg');
-}
 
 $pageTitle = 'Search Templates';
 $pageSubtitle = $sel !== null ? '' : 'Choose how Diamond Search, Results and View Cart look.';
@@ -190,9 +170,11 @@ require_once __DIR__ . '/../../includes/admin_header.php';
     .stp-note { opacity: .8; font-size: 14px; margin: 0; }
     .stp-shot { margin: 22px 0 0; }
     .stp-shot h3 { margin: 0 0 10px; font-size: 16px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; opacity: .85; }
-    .stp-shot a { display: block; border-radius: 10px; overflow: hidden; border: 1px solid rgba(127,127,127,.35); box-shadow: 0 12px 30px -18px rgba(0,0,0,.6); background: #fff; }
-    .stp-shot img { display: block; width: 100%; height: auto; }
-    .stp-noshot { padding: 40px 20px; border: 1px dashed rgba(127,127,127,.5); border-radius: 10px; text-align: center; opacity: .8; }
+    /* the page is drawn at 1920 × 1080 and scaled to the column (search_templates_admin.js sets --stp-scale) */
+    .stp-frame { position: relative; display: block; width: 100%; aspect-ratio: 1920 / 1080; overflow: hidden;
+                 border-radius: 10px; border: 1px solid rgba(127,127,127,.35); box-shadow: 0 12px 30px -18px rgba(0,0,0,.6); background: #fff; }
+    .stp-frame iframe { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; border: 0;
+                        transform: scale(var(--stp-scale, .5)); transform-origin: 0 0; pointer-events: none; }
     .stp-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px 20px; }
     .stp-form label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; }
     .stp-color { display: flex; gap: 8px; align-items: center; }
@@ -299,20 +281,18 @@ require_once __DIR__ . '/../../includes/admin_header.php';
             <strong>Layout:</strong> <?= e($layouts[$sel['layout']]['name'] ?? $sel['layout']) ?>
             <?= $sel['description'] !== '' ? ' — ' . e($sel['description']) : '' ?>
         </p>
-        <?php if (!$sel['is_builtin'] && stp_picture_is_layouts($sel)): ?>
-            <p class="stp-note">The pictures show the <?= e($layouts[$sel['layout']]['name'] ?? $sel['layout']) ?> layout in its original colours — click Preview to see this template’s own colours.</p>
-        <?php endif; ?>
+        <p class="stp-note">Live view of the pages with this template (your own data and colours). Click a page to open the full Preview.</p>
 
-        <?php foreach (['search' => 'Diamond Search', 'results' => 'Results'] as $kind => $label): $pic = stp_picture($sel, $kind); ?>
+        <?php foreach ([
+            'search'  => ['Diamond Search', asset_url('/modules/user/diamond_search.php')],
+            'results' => ['Results', asset_url('/modules/user/results.php')],
+        ] as $kind => [$label, $pageUrl]): ?>
             <figure class="stp-shot">
                 <h3><?= e($label) ?></h3>
-                <?php if ($pic !== null): ?>
-                    <a href="<?= e($pic) ?>" target="_blank" rel="noopener" title="Open full size">
-                        <img src="<?= e($pic) ?>" alt="<?= e($label . ' page — ' . $sel['name']) ?>" loading="lazy">
-                    </a>
-                <?php else: ?>
-                    <div class="stp-noshot">No picture for this template yet — click Preview in the sidebar to see it.</div>
-                <?php endif; ?>
+                <a class="stp-frame" href="<?= e($searchUrl . '?tpl_preview=' . urlencode($sel['key'])) ?>" target="_blank" rel="noopener" title="Open the full Preview">
+                    <iframe src="<?= e($pageUrl . '?tpl_view=' . urlencode($sel['key'])) ?>" title="<?= e($label . ' page — ' . $sel['name']) ?>"
+                            width="1920" height="1080" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
+                </a>
             </figure>
         <?php endforeach; ?>
     </section>

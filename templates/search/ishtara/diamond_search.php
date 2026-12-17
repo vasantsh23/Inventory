@@ -18,10 +18,11 @@ declare(strict_types=1);
 if (!function_exists('search_template_view')) { http_response_code(404); exit; } // only via modules/user/*.php
 $searchTemplatePage = true; // header.php: print this template's colours + preview bar
 
-/** Full-width rows: Shape, Carat, Color, Clarity, fancy colours, and any long option list. */
+/** Full-width rows: Shape, Carat, Color, Clarity, fancy colours, and any long option list.
+ * Short lists (Location, Availability, Cut …) go two to a row. */
 function ish_is_wide(array $section): bool
 {
-    if ($section['kind'] === 'shape' || in_array($section['fldname'], ['Weight', 'Color', 'Clarity', 'NatFancyColor', 'NatFancyColorIntensity', 'location', 'avail'], true)) {
+    if ($section['kind'] === 'shape' || in_array($section['fldname'], ['Weight', 'Color', 'Clarity', 'NatFancyColor', 'NatFancyColorIntensity'], true)) {
         return true;
     }
     return in_array($section['kind'], ['pill', 'checkbox_grid'], true) && count($section['options'] ?? []) > 8;
@@ -33,7 +34,8 @@ function ish_render_section(array $section, array $priorFilters, bool $hasPriorF
     $fld = $section['fldname'];
     $label = ds_format_label($section['label']);
     $wide = ish_is_wide($section);
-    $stretch = $wide && $section['kind'] !== 'shape' && $fld !== 'Weight';
+    // Color / Clarity style rows: buttons share the row width equally
+    $stretch = $wide && $section['kind'] !== 'shape' && $fld !== 'Weight' && count($section['options'] ?? []) >= 6;
     ?>
     <div class="ds-section ish-row<?= $wide ? ' ish-row--wide' : '' ?><?= $fld === 'Weight' ? ' ish-row--carat' : '' ?>" data-fldname="<?= e($fld) ?>"<?= !empty($section['range']) ? ' data-range="1"' : '' ?>>
         <div class="ds-label-col ish-label-col">
@@ -241,5 +243,6 @@ require_once __DIR__ . '/../../../includes/header.php';
     </section>
 
     <script src="<?= e(asset_url_versioned('/assets/js/diamond_search.js')) ?>"></script>
+    <script src="<?= e(asset_url_versioned('/assets/js/search_ishtara.js')) ?>"></script>
 <?php
 require_once __DIR__ . '/../../../includes/footer.php';

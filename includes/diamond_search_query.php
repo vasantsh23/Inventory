@@ -534,9 +534,11 @@ function results_export_sheet(array $columns, array $dbRows): array
     $links = [];
     foreach (array_values($dbRows) as $r => $row) {
         $rows[] = array_map(
-            fn($c) => $c['field'] === 'totamt'
-                ? number_format(ds_display_amount($row['totamt'] ?? 0), 2, '.', '')
-                : (string)($row[$c['field']] ?? ''),
+            fn($c) => match ($c['field']) {
+                'totamt' => number_format(ds_display_amount($row['totamt'] ?? 0), 2, '.', ''),
+                'Measurements' => format_measurements_display($row['Measurements'] ?? null), // blank for 0-0*0
+                default => (string)($row[$c['field']] ?? ''),
+            },
             $columns
         );
         if ($certIdx !== null) {
@@ -791,9 +793,10 @@ function format_certificate_no_display(?string $certNo): string
 }
 
 /**
- * Display value for Measurements — blank instead of a literal
- * "0.00 x 0.00 x 0.00" (all-zero dimensions mean no measurement on
- * file, not a real 0mm stone).
+ * Display value for Measurements — blank when every number in it is zero
+ * ("0.00 x 0.00 x 0.00", "0-0*0", "0*0*0" …): that means no measurement
+ * on file, not a real 0mm stone. Used on Results / View Cart (all
+ * designs), the phone cards, Diamond Details, the API and Excel exports.
  */
 function format_measurements_display(?string $measurements): string
 {
@@ -801,9 +804,8 @@ function format_measurements_display(?string $measurements): string
     if ($measurements === '') {
         return '';
     }
-    if (preg_match('/^([\d.]+)\s*[xX×]\s*([\d.]+)\s*[xX×]\s*([\d.]+)$/', $measurements, $m)
-        && (float)$m[1] === 0.0 && (float)$m[2] === 0.0 && (float)$m[3] === 0.0) {
-        return '';
+    if (preg_match('/\d/', $measurements) && !preg_match('/[1-9]/', $measurements)) {
+        return ''; // digits, but all of them zeros
     }
     return $measurements;
 }

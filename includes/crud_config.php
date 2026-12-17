@@ -52,6 +52,7 @@ const CRUD_TABLES = [
     'color'          => 'Color',
     'availability'   => 'Availability',
     'buttons'        => 'Header Buttons',
+    'results_buttons' => 'Results Buttons',
 ];
 
 /**
@@ -60,6 +61,7 @@ const CRUD_TABLES = [
  */
 const CRUD_MAX_ROWS = [
     'buttons' => HEADER_BUTTON_SLOTS,
+    'results_buttons' => 20, // one row per button; nothing to add
 ];
 
 /**
@@ -253,6 +255,17 @@ const CRUD_COLUMN_OVERRIDES = [
         'URL'          => ['label' => 'URL',
                            'hint' => 'Where the button goes when clicked. A page on this site: /about.php, /inventory.php, /modules/user/diamond_search.php. Another website: https://… . Also mailto:…, tel:… or #section.'],
     ],
+    'results_buttons' => [
+        'id'         => ['type' => 'readonly'],
+        'button_key' => ['type' => 'readonly', 'label' => 'Button',
+                         'hint' => 'Which button this row is. Fixed — the pages look the button up by this name.'],
+        'page'       => ['type' => 'select', 'label' => 'Page', 'options' => ['Results' => 'Results', 'View Cart' => 'View Cart / View (Selected)'],
+                         'hint' => 'For reference and filtering only; the Button name decides where it appears.'],
+        'label'      => ['label' => 'Label', 'hint' => 'Text on the button. Use | to start a second line, e.g. Detailed|Report. Leave empty for the usual text. Max 60 characters.'],
+        'active'     => ['type' => 'select', 'label' => 'Active', 'options' => ['yes' => 'Yes', 'no' => 'No'],
+                         'hint' => 'Yes = shown, No = hidden. Cart buttons also need the cart switched on, Memo / Add Customer buttons are only ever shown to memo users.'],
+        'orderid'    => ['label' => 'Order Id', 'hint' => 'Left-to-right order of the buttons on the page — lower numbers first.'],
+    ],
     'fancyint' => [
         'id'       => ['type' => 'readonly'],
         'fncyint'  => ['label' => 'Fancy Color Intensity', 'hint' => 'e.g. Light, Intense, Vivid, Dark, Deep — matched against maindata.NatFancyColorIntensity, which Diamond Data Upload derives automatically from the Color field.'],
@@ -362,6 +375,7 @@ const CRUD_COLUMN_OVERRIDES = [
  */
 const CRUD_LIST_FILTERS = [
     'results' => ['usertype'],
+    'results_buttons' => ['page'],
 ];
 
 /**
@@ -371,6 +385,7 @@ const CRUD_LIST_FILTERS = [
 const CRUD_LIST_ORDER = [
     'results' => '`usertype` ASC, `orderid` ASC, `id` ASC',
     'buttons' => '`id` ASC',
+    'results_buttons' => '`page` ASC, `orderid` ASC, `id` ASC',
 ];
 
 /** Columns of type 'forecolor-N' / 'backcolor-N' render as color pickers. */
@@ -417,5 +432,6 @@ const CRUD_LIST_COLUMNS = [
     'color'          => ['id', 'color', 'active'],
     'availability'   => ['id', 'avail', 'shortnm', 'color', 'active', 'order'],
     'buttons'        => ['id', 'button_label', 'active', 'URL'],
+    'results_buttons' => ['id', 'page', 'button_key', 'label', 'active', 'orderid'],
 ];
 

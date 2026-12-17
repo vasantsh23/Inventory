@@ -17,41 +17,42 @@ $hideFooterBar = true;
 $bodyClass = 'ish ish-results compact-footer no-footer-gap';
 $wideContent = true;
 $rsCompany = (string)((get_setup() ?? [])['company'] ?? APP_NAME);
-$copyLabel = 'Copy'; // label of the Copy button
 $hasRows = $columns !== [] && $total > 0;
 require_once __DIR__ . '/../_parts/ishtara_bits.php';
 require_once __DIR__ . '/../_parts/ishtara_cards.php';
+require_once __DIR__ . '/../../../includes/results_buttons.php'; // Admin → Manage Tables → Results Buttons
 
 require_once __DIR__ . '/../../../includes/header.php';
 ?>
     <section class="ds-page rs-page ish-page ish-page--results">
+        <?php
+        // Buttons: shown / hidden, labelled and ordered in Admin → Manage Tables → Results Buttons.
+        $memoOn = $canMemo && $resultsError === '';
+        $tools = [
+            'detailed_report' => $hasRows ? ish_button('excelSelectBtn', 'report', rb_label('detailed_report'), ' title="Excel of the selected stones"') : '',
+            'complete_stock'  => $columns !== [] ? '<a class="ish-tool" href="?export=xlsx_all" title="Excel of every stone found"><span class="ish-tool-in">' . ish_icon('stock') . ' ' . rb_label('complete_stock') . '</span></a>' : '',
+            'modify_filter'   => '<a class="ish-tool" href="' . e(asset_url('/modules/user/diamond_search.php') . '?restore=1') . '"><span class="ish-tool-in">' . ish_icon('filter') . ' ' . rb_label('modify_filter') . '</span></a>',
+            'view_selected'   => $hasRows ? ish_button('viewSelectedBtn', 'eye', rb_label('view_selected')) : '',
+            'inquiry'         => $hasRows ? ish_button('inquiryBtn', 'mail', rb_label('inquiry')) : '',
+            'copy'            => $hasRows ? ish_button('copyBtn', 'copy', rb_label('copy')) : '',
+            'add_to_cart'     => ($hasRows && $cartEnabled) ? '<button type="button" class="ish-tool" id="addToCartBtn"><span class="ish-tool-in">' . ish_icon('cart') . ' ' . rb_label('add_to_cart') . ' <br>(<span id="cartCountLabel">' . (int)$cartCount . '</span>)</span></button>' : '',
+            'view_cart'       => $cartEnabled ? '<a class="ish-tool" href="' . e(asset_url('/modules/user/view_results.php')) . '"><span class="ish-tool-in">' . ish_icon('cart') . ' ' . rb_label('view_cart') . '</span></a>' : '',
+        ];
+        $memoTools = [
+            'memo1'        => $memoOn ? ish_button('memo1Btn', 'memo', rb_label('memo1')) : '',
+            'memo3'        => $memoOn ? ish_button('memo3Btn', 'memo', rb_label('memo3')) : '',
+            'add_customer' => $memoOn ? '<a class="ish-tool" href="' . e(asset_url('/modules/user/customer_form.php?return=results')) . '"><span class="ish-tool-in">' . ish_icon('user') . ' ' . rb_label('add_customer') . '</span></a>' : '',
+        ];
+        ?>
         <div class="ish-tools">
-            <?php if ($canMemo && $resultsError === ''): ?>
+            <?php if ($memoOn): ?>
                 <div class="ish-memo">
                     <?php $pickerClass = 'ish-customer'; require __DIR__ . '/../_parts/customer_picker.php'; ?>
-                    <?= ish_button('memo1Btn', 'memo', 'Memo-1') ?>
-                    <?= ish_button('memo3Btn', 'memo', 'Memo-3') ?>
-                    <a class="ish-tool" href="<?= e(asset_url('/modules/user/customer_form.php?return=results')) ?>"><span class="ish-tool-in"><?= ish_icon('user') ?> Add <br>Customer</span></a>
+                    <?= implode("\n", rb_sort($memoTools)) ?>
                 </div>
             <?php endif; ?>
             <div class="ish-tool-row">
-                <?php if ($hasRows): ?>
-                    <?= ish_button('excelSelectBtn', 'report', 'Detailed <br>Report', ' title="Excel of the selected stones"') ?>
-                <?php endif; ?>
-                <?php if ($columns !== []): ?>
-                    <a class="ish-tool" href="?export=xlsx_all" title="Excel of every stone found"><span class="ish-tool-in"><?= ish_icon('stock') ?> Complete <br>Stock</span></a>
-                <?php endif; ?>
-                <a class="ish-tool" href="<?= e(asset_url('/modules/user/diamond_search.php') . '?restore=1') ?>"><span class="ish-tool-in"><?= ish_icon('filter') ?> Modify <br>Filter</span></a>
-                <?php if ($hasRows): ?>
-                    <?= ish_button('viewSelectedBtn', 'eye', 'View <br>(Selected)') ?>
-                    <?= ish_button('copyBtn', 'copy', e($copyLabel)) ?>
-                    <?php if ($cartEnabled): ?>
-                        <button type="button" class="ish-tool" id="addToCartBtn"><span class="ish-tool-in"><?= ish_icon('cart') ?> Add to Cart <br>(<span id="cartCountLabel"><?= (int)$cartCount ?></span>)</span></button>
-                    <?php endif; ?>
-                <?php endif; ?>
-                <?php if ($cartEnabled): ?>
-                    <a class="ish-tool" href="<?= e(asset_url('/modules/user/view_results.php')) ?>"><span class="ish-tool-in"><?= ish_icon('cart') ?> View <br>Cart</span></a>
-                <?php endif; ?>
+                <?= implode("\n                ", rb_sort($tools)) ?>
             </div>
         </div>
 
@@ -82,12 +83,13 @@ require_once __DIR__ . '/../../../includes/header.php';
             </div>
             <?php ish_render_cards($rows, $mediaLinks, $columns); /* phones: one card per stone */ ?>
             <?php ish_pager($page, $totalPages, $perPage, asset_url('/modules/user/results.php')); ?>
-            <?php if ($hasRows): ?>
-                <button type="button" class="ish-sticky-view" data-ish-click="viewSelectedBtn">View(Selected)</button>
+            <?php if ($hasRows && rb_on('view_selected') && rb_on('phone_view_bar')): ?>
+                <button type="button" class="ish-sticky-view" data-ish-click="viewSelectedBtn"><?= rb_label('phone_view_bar', false) ?></button>
             <?php endif; ?>
         <?php endif; ?>
     </section>
 
+    <?php if ($hasRows && rb_on('inquiry')) { require __DIR__ . '/../_parts/inquiry_modal.php'; } ?>
     <script src="<?= e(asset_url_versioned('/assets/js/memo_actions.js')) ?>"></script>
     <script src="<?= e(asset_url_versioned('/assets/js/results_fit.js')) ?>"></script>
     <script src="<?= e(asset_url_versioned('/assets/js/results_toolbar.js')) ?>"></script>

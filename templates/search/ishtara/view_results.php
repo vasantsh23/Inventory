@@ -13,34 +13,35 @@ $hideFooterBar = true;
 $bodyClass = 'ish ish-results compact-footer no-footer-gap';
 $wideContent = true;
 $rsCompany = (string)((get_setup() ?? [])['company'] ?? APP_NAME);
-$copyLabel = 'Copy'; // label of the Copy button
 $btnClass = 'ish-tool';
 require_once __DIR__ . '/../_parts/ishtara_bits.php';
 require_once __DIR__ . '/../_parts/ishtara_cards.php';
+require_once __DIR__ . '/../../../includes/results_buttons.php'; // Admin → Manage Tables → Results Buttons
 
 require_once __DIR__ . '/../../../includes/header.php';
 ?>
     <section class="ds-page rs-page ish-page ish-page--results">
         <div class="ish-tools">
             <h1 class="ish-view-title"><?= e($viewTitle) ?></h1>
+            <?php
+            // Buttons: shown / hidden, labelled and ordered in Admin → Manage Tables → Results Buttons.
+            $tools = [
+                'cart_excel'       => $total > 0 ? ish_button('exportExcelBtn', 'report', rb_label('cart_excel'), ' title="Excel of the selected stones"') : '',
+                'cart_inquiry'     => $total > 0 ? ish_button('inquiryBtn', 'mail', rb_label('cart_inquiry')) : '',
+                'cart_copy'        => $total > 0 ? ish_button('copyBtn', 'copy', rb_label('cart_copy')) : '',
+                'cart_markup_copy' => $total > 0 ? ish_button('markupCopyBtn', 'percent', rb_label('cart_markup_copy')) : '',
+                'cart_back'        => '<a class="ish-tool" href="' . e(asset_url('/modules/user/results.php')) . '"><span class="ish-tool-in">' . ish_icon('back') . ' ' . rb_label('cart_back') . '</span></a>',
+                'cart_modify'      => '<a class="ish-tool" href="' . e(asset_url('/modules/user/diamond_search.php') . '?restore=1') . '"><span class="ish-tool-in">' . ish_icon('filter') . ' ' . rb_label('cart_modify') . '</span></a>',
+                'cart_view_cart'   => ($cartEnabled && $showSelected) ? '<a class="ish-tool" href="' . e(asset_url('/modules/user/view_results.php')) . '"><span class="ish-tool-in">' . ish_icon('cart') . ' ' . rb_label('cart_view_cart') . '</span></a>' : '',
+                'cart_clear'       => ($total > 0 && !$showSelected)
+                    ? '<form method="post" action="' . e(asset_url('/modules/user/view_results.php')) . '" class="rs-inline-form" data-confirm="Clear your entire cart? This cannot be undone.">'
+                      . '<input type="hidden" name="csrf_token" value="' . e(csrf_token()) . '"><input type="hidden" name="action" value="clear_cart">'
+                      . '<button type="submit" class="ish-tool"><span class="ish-tool-in">' . ish_icon('trash') . ' ' . rb_label('cart_clear') . '</span></button></form>'
+                    : '',
+            ];
+            ?>
             <div class="ish-tool-row">
-                <?php if ($total > 0): ?>
-                    <?= ish_button('exportExcelBtn', 'report', 'Detailed <br>Report', ' title="Excel of the selected stones"') ?>
-                    <?= ish_button('copyBtn', 'copy', e($copyLabel)) ?>
-                    <?= ish_button('markupCopyBtn', 'percent', 'Markup <br>Copy') ?>
-                <?php endif; ?>
-                <a class="ish-tool" href="<?= e(asset_url('/modules/user/results.php')) ?>"><span class="ish-tool-in"><?= ish_icon('back') ?> Back to <br>Results</span></a>
-                <a class="ish-tool" href="<?= e(asset_url('/modules/user/diamond_search.php') . '?restore=1') ?>"><span class="ish-tool-in"><?= ish_icon('filter') ?> Modify <br>Filter</span></a>
-                <?php if ($cartEnabled && $showSelected): ?>
-                    <a class="ish-tool" href="<?= e(asset_url('/modules/user/view_results.php')) ?>"><span class="ish-tool-in"><?= ish_icon('cart') ?> View <br>Cart</span></a>
-                <?php endif; ?>
-                <?php if ($total > 0 && !$showSelected): ?>
-                    <form method="post" action="<?= e(asset_url('/modules/user/view_results.php')) ?>" class="rs-inline-form" data-confirm="Clear your entire cart? This cannot be undone.">
-                        <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
-                        <input type="hidden" name="action" value="clear_cart">
-                        <button type="submit" class="ish-tool"><span class="ish-tool-in"><?= ish_icon('trash') ?> Clear <br>Cart</span></button>
-                    </form>
-                <?php endif; ?>
+                <?= implode("\n                ", rb_sort($tools)) ?>
             </div>
         </div>
 
@@ -63,6 +64,7 @@ require_once __DIR__ . '/../../../includes/header.php';
         <?php endif; ?>
     </section>
 
+    <?php if ($total > 0 && $columns !== [] && rb_on('cart_inquiry')) { require __DIR__ . '/../_parts/inquiry_modal.php'; } ?>
     <script src="<?= e(asset_url_versioned('/assets/js/memo_actions.js')) ?>"></script>
     <script src="<?= e(asset_url_versioned('/assets/js/results_fit.js')) ?>"></script>
     <script src="<?= e(asset_url_versioned('/assets/js/results_toolbar.js')) ?>"></script>

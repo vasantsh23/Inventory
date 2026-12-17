@@ -295,11 +295,11 @@ body.vd .vd-view {
 }
 body.vd .vd-view .vd-ico { width: 30px; height: 30px; }
 body.vd .vd-view[aria-pressed="true"] { opacity: 1; }
-body.vd .vd-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+body.vd .vd-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 2px; }
 body.vd .vd-tools .rs-inline-form { display: inline-flex; margin: 0; }
 body.vd .vd-icon-btn {
     position: relative; display: inline-flex; align-items: center; justify-content: center;
-    width: 36px; height: 40px; padding: 0; border: 0; background: none; cursor: pointer;
+    width: 32px; height: 40px; padding: 0; border: 0; background: none; cursor: pointer;
     color: var(--vd-primary); text-decoration: none;
 }
 body.vd .vd-icon-btn .vd-ico { width: 30px; height: 30px; }
@@ -309,7 +309,7 @@ body.vd .vd-badge {
     position: absolute; top: 0; right: -6px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px;
     background: var(--vd-primary); color: var(--vd-on-primary); font-size: 11px; font-weight: 700; line-height: 18px; text-align: center;
 }
-body.vd .vd-tools .vd-btn { margin-left: 8px; }
+body.vd .vd-tools .vd-btn { margin-left: 10px; }
 body.vd .vd-btn .vd-ico { width: 22px; height: 22px; }
 
 /* Memo users: customer + Memo buttons */
@@ -347,12 +347,12 @@ body.vd table.data-table.results-table {
 }
 body.vd table.data-table.results-table th {
     position: sticky; top: 0; z-index: 3;
-    padding: 14px 10px; background: #f8f9fa; color: var(--vd-text); opacity: 1;
+    padding: 12px 6px; background: #f8f9fa; color: var(--vd-text); opacity: 1;
     border: 0; border-bottom: 1px solid #e9ecef;
     font-size: 1.1em; font-weight: 400; text-transform: none; letter-spacing: 0; text-align: center; white-space: nowrap;
 }
 body.vd table.data-table.results-table td {
-    padding: 12px 10px; border: 0; color: var(--vd-text);
+    padding: 11px 6px; border: 0; color: var(--vd-text);
     text-align: center; vertical-align: middle; white-space: nowrap;
 }
 body.vd table.results-table tbody tr:nth-child(odd) td { background-color: var(--vd-band); }
@@ -365,7 +365,7 @@ body.vd .results-table .results-stockno-link:hover { color: var(--vd-primary-hov
 body.vd .results-table .rs-cert-link { color: var(--vd-primary); text-decoration: underline; }
 body.vd .results-table th .media-icon { color: var(--vd-primary); opacity: 1; }
 body.vd .results-table td a.media-icon, body.vd .results-table td a.media-icon--cert { color: var(--vd-primary); }
-body.vd .results-table th.rs-media-col, body.vd .results-table td.rs-media-col { width: 1%; padding-left: 4px; padding-right: 4px; }
+body.vd .results-table th.rs-media-col, body.vd .results-table td.rs-media-col { width: 1%; padding-left: 1px; padding-right: 1px; }
 body.vd .results-table .media-icon, body.vd .results-table .media-icon svg { width: min(20px, 1.4em); height: min(20px, 1.4em); }
 body.vd .results-table .results-empty { color: #666; font-style: italic; }
 

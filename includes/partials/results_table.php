@@ -114,7 +114,7 @@ function render_results_table(array $columns, array $rows, array $mediaLinks, ar
                 <tr>
                     <th class="results-checkbox-col"><span class="rs-sr-only">Select</span></th>
                     <?php foreach ($columns as $col): ?>
-                        <th><?= e($col['label']) ?></th>
+                        <th<?= in_array($col['field'], ['CertificateNo', 'Measurements'], true) ? ' data-fit-keep="1"' : '' ?>><?= e($col['label']) ?></th>
                         <?php if ($col['field'] === 'StockNo'): ?>
                             <?= render_media_cells(null) ?>
                         <?php endif; ?>

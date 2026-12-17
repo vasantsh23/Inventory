@@ -6,8 +6,9 @@
  *   2. let headers and long cells wrap onto two lines (media icons 2 × 2),
  *      and shrink the font further, down to 9px;
  *   3. keep rows on one line and narrow only the widest columns (Remark,
- *      Measurement, …) until the table fits; their text is cut with "…"
- *      and shown in full on hover. Short values are never cut.
+ *      …) until the table fits; their text is cut with "…" and shown in
+ *      full on hover. Short values are never cut, nor are the columns
+ *      marked data-fit-keep (Certificate no. and Measurements).
  * Phones (≤ 720px) use the stacked card layout instead.
  */
 (function () {
@@ -71,8 +72,13 @@
             return Math.max(data, head);
         });
         table.classList.remove('results-table--measure');
-        var avail = wrap.clientWidth - 2;
-        var sorted = natural.slice().sort(function (a, b) { return a - b; });
+        // Columns marked data-fit-keep (Certificate no., Measurements) are
+        // never cut: they keep their full width and the others share the rest.
+        var keep = ths.map(function (th) { return th.hasAttribute('data-fit-keep'); });
+        var kept = 0;
+        natural.forEach(function (w, i) { if (keep[i]) { kept += w; } });
+        var avail = wrap.clientWidth - 2 - kept;
+        var sorted = natural.filter(function (w, i) { return !keep[i]; }).sort(function (a, b) { return a - b; });
         var cap = sorted[sorted.length - 1];
         var below = 0;                               // total of columns narrower than the cap
         for (var i = 0; i < sorted.length; i++) {
@@ -81,7 +87,7 @@
             if (c <= sorted[i]) { cap = Math.max(c, 16); break; }
             below += sorted[i];
         }
-        ths.forEach(function (th, i) { th.style.width = Math.min(natural[i], cap) + 'px'; });
+        ths.forEach(function (th, i) { th.style.width = (keep[i] ? natural[i] : Math.min(natural[i], cap)) + 'px'; });
         table.classList.add('results-table--fixed');
         Array.prototype.forEach.call(table.tBodies[0] ? table.tBodies[0].rows : [], function (tr) {
             Array.prototype.forEach.call(tr.cells, function (td) {

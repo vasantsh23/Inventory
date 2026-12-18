@@ -197,8 +197,9 @@ function clear_remember_cookie(): void
 }
 
 /*
- * Saved password for the login screen. When a user who signed in with
- * "Remember me" logs out, this device gets a one-time sign-in token
+ * Saved password for the login screen. When a user signs in with
+ * "Remember me" (and again when they log out), this device gets a
+ * one-time sign-in token
  * (cookie ims_quick, row in remember_tokens with a selector starting
  * "q"). The login screen then shows the login ID and a filled-in
  * password box; clicking Log In signs in with the token. The real
@@ -296,6 +297,7 @@ function attempt_quick_login(string $username, bool $remember): bool
     if ($remember) {
         issue_remember_token((int)$row['id']);
         remember_login_id((string)$row['username']);
+        issue_quick_token((int)$row['id']); // and a fresh saved password for next time
     } else {
         remember_login_id(null);
     }
@@ -442,13 +444,16 @@ function attempt_login(string $username, string $password, bool $remember = fals
         'level'          => (int)$row['level'],
     ];
 
+    clear_quick_cookie(); // any older saved-password token for this device is done with
     if ($remember) {
         issue_remember_token((int)$row['id']);
         remember_login_id((string)$row['username']); // fill in the login screen next time
+        // Saved password from now on — however this session later ends
+        // (Log out, an expired session, another log-out link …)
+        issue_quick_token((int)$row['id']);
     } else {
         remember_login_id(null);
     }
-    clear_quick_cookie(); // signed in with the password: any saved-password token is done with
 
     return true;
 }
@@ -471,8 +476,10 @@ function logout(bool $forgetDevice = true): void
         }
         clear_remember_cookie();
         // Signed in with "Remember me" (login ID remembered for this
-        // account): fill the password in on the login screen next time.
+        // account): the line above also removed the saved-password token
+        // issued at sign-in, so issue a fresh one for the login screen.
         if ($user !== null && strcasecmp(remembered_login_id(), (string)$user['username']) === 0) {
+            clear_quick_cookie();
             issue_quick_token((int)$user['id']);
         }
     }

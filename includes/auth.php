@@ -45,6 +45,8 @@ function is_logged_in(): bool
 /** Cookie name used for the persistent "remember me" login token. */
 const REMEMBER_COOKIE = 'ims_remember';
 const REMEMBER_DAYS    = 30;
+/** How long a just-replaced remember-me token still works (parallel requests). */
+const REMEMBER_GRACE_SECONDS = 120;
 
 /**
  * If no active session exists, check for a valid "remember me" cookie
@@ -103,8 +105,25 @@ function attempt_remember_me_login(): void
         'level'          => (int)$row['level'],
     ];
 
-    $db->prepare('DELETE FROM remember_tokens WHERE id = :id')->execute([':id' => $row['id']]);
-    issue_remember_token((int)$row['user_id']);
+    // Rotate the token — but leave the old one valid for a short grace
+    // period instead of deleting it at once. A browser often sends the
+    // same old cookie on several requests at the same moment (restoring
+    // tabs at start-up, two tabs, a page and its background calls); with
+    // an immediate delete, every request but the first found no token,
+    // cleared the cookie and signed the device out — "remember me" then
+    // seemed not to work. Requests inside the grace period are signed in
+    // without touching the cookie, so the newly issued one is kept.
+    if (strtotime($row['expires_at']) > time() + REMEMBER_GRACE_SECONDS) {
+        $db->prepare('UPDATE remember_tokens SET expires_at = :e WHERE id = :id')->execute([
+            ':e'  => date('Y-m-d H:i:s', time() + REMEMBER_GRACE_SECONDS),
+            ':id' => $row['id'],
+        ]);
+        issue_remember_token((int)$row['user_id']);
+    }
+    // Tidy up tokens that have run out (old rotated ones included).
+    // (PHP's clock, as expires_at is written with it — MySQL's may be in another time zone)
+    $db->prepare('DELETE FROM remember_tokens WHERE user_id = :u AND expires_at < :now')
+       ->execute([':u' => $row['user_id'], ':now' => date('Y-m-d H:i:s')]);
 }
 
 /** Create a new remember-me token for $userId and set the cookie. */

@@ -45,6 +45,34 @@ function is_logged_in(): bool
 /** Cookie name used for the persistent "remember me" login token. */
 const REMEMBER_COOKIE = 'ims_remember';
 const REMEMBER_DAYS    = 30;
+/**
+ * "Remember me" also keeps the login ID in this cookie (1 year), so after
+ * logging out the login screen is already filled in with it and the box
+ * stays ticked. Only the login ID — never the password: the browser's own
+ * password manager fills that in (login.php allows it to save it).
+ */
+const REMEMBER_USER_COOKIE = 'ims_login_id';
+const REMEMBER_USER_DAYS   = 365;
+
+/** Store (or, with null, forget) the login ID shown on the login screen. */
+function remember_login_id(?string $username): void
+{
+    setcookie(REMEMBER_USER_COOKIE, $username ?? '', [
+        'expires'  => $username === null ? time() - 3600 : time() + REMEMBER_USER_DAYS * 86400,
+        'path'     => BASE_URL !== '' ? BASE_URL . '/' : '/',
+        'secure'   => (getenv('APP_ENV') ?: 'production') === 'production',
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
+}
+
+/** The login ID remembered on this device, or '' if none. */
+function remembered_login_id(): string
+{
+    $v = trim((string)($_COOKIE[REMEMBER_USER_COOKIE] ?? ''));
+    return mb_strlen($v) <= 100 ? $v : '';
+}
+
 /** How long a just-replaced remember-me token still works (parallel requests). */
 const REMEMBER_GRACE_SECONDS = 120;
 
@@ -306,6 +334,9 @@ function attempt_login(string $username, string $password, bool $remember = fals
 
     if ($remember) {
         issue_remember_token((int)$row['id']);
+        remember_login_id((string)$row['username']); // fill in the login screen next time
+    } else {
+        remember_login_id(null);
     }
 
     return true;

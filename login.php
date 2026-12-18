@@ -20,6 +20,11 @@ if ($nextOk) {
 }
 
 $error = '';
+// Login ID remembered on this device ("Remember me" at the last sign-in)
+$rememberedId = remembered_login_id();
+$isPost = $_SERVER['REQUEST_METHOD'] === 'POST';
+$usernameValue = $isPost ? (string)($_POST['username'] ?? '') : $rememberedId;
+$rememberTicked = $isPost ? !empty($_POST['remember']) : $rememberedId !== '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
@@ -67,16 +72,18 @@ require_once __DIR__ . '/includes/header.php';
             <div class="alert alert-error"><?= e($error) ?></div>
         <?php endif; ?>
 
-        <form method="post" action="<?= e(asset_url('/login.php')) ?>" class="login-form" autocomplete="off">
+        <?php // autocomplete on: lets the browser save the password and fill it in next time ?>
+        <form method="post" action="<?= e(asset_url('/login.php')) ?>" class="login-form" autocomplete="on">
             <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
 
             <label for="username">Login ID</label>
-            <input type="text" id="username" name="username" required autofocus
-                   value="<?= e($_POST['username'] ?? '') ?>">
+            <input type="text" id="username" name="username" required autocomplete="username"
+                   <?= $usernameValue === '' ? 'autofocus' : '' ?> value="<?= e($usernameValue) ?>">
 
             <label for="password">Password</label>
             <div class="password-field-wrap">
-                <input type="password" id="password" name="password" required>
+                <input type="password" id="password" name="password" required autocomplete="current-password"
+                       <?= $usernameValue !== '' ? 'autofocus' : '' ?>>
                 <button type="button" class="password-toggle-btn" id="togglePassword" aria-label="Show password">
                     <svg id="eyeIcon" width="19" height="19" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                         <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -93,7 +100,7 @@ require_once __DIR__ . '/includes/header.php';
 
             <label class="remember-row" for="remember" style="margin-top:2px;">
                 <input type="checkbox" id="remember" name="remember" value="1"
-                       <?= !empty($_POST['remember']) ? 'checked' : '' ?>>
+                       <?= $rememberTicked ? 'checked' : '' ?>>
                 Remember me on this device for 30 days
             </label>
 

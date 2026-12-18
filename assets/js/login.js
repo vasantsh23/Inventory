@@ -12,6 +12,25 @@
     if (!pwd || !btn) {
         return;
     }
+    // Saved password: the box holds a stand-in, not the real password —
+    // don't let the eye button show it, and replace it as soon as the
+    // user starts typing a password of their own.
+    if (pwd.hasAttribute('data-saved-password')) {
+        btn.style.visibility = 'hidden';
+        var clearSaved = function () {
+            if (pwd.hasAttribute('data-saved-password')) {
+                pwd.removeAttribute('data-saved-password');
+                pwd.value = '';
+                btn.style.visibility = '';
+            }
+        };
+        pwd.addEventListener('keydown', function (e) {
+            if (e.key.length === 1 || e.key === 'Backspace' || e.key === 'Delete') {
+                clearSaved();
+            }
+        });
+        pwd.addEventListener('paste', clearSaved);
+    }
     var eyeIcon = document.getElementById('eyeIcon');
     var eyeOffIcon = document.getElementById('eyeOffIcon');
 

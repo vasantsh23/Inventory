@@ -94,6 +94,10 @@ function attempt_remember_me_login(): void
         return;
     }
     [$selector, $validator] = $parts;
+    if (str_starts_with($selector, 'q')) { // a saved-password token: never an automatic sign-in
+        clear_remember_cookie();
+        return;
+    }
 
     $db = get_db();
     $stmt = $db->prepare(
@@ -190,6 +194,112 @@ function clear_remember_cookie(): void
         'httponly' => true,
         'samesite' => 'Lax',
     ]);
+}
+
+/*
+ * Saved password for the login screen. When a user who signed in with
+ * "Remember me" logs out, this device gets a one-time sign-in token
+ * (cookie ims_quick, row in remember_tokens with a selector starting
+ * "q"). The login screen then shows the login ID and a filled-in
+ * password box; clicking Log In signs in with the token. The real
+ * password is never stored anywhere. The token is used up on sign-in,
+ * lasts REMEMBER_DAYS, and is cancelled by a password change / reset or
+ * by signing in without "Remember me".
+ */
+const QUICK_COOKIE = 'ims_quick';
+
+function issue_quick_token(int $userId): void
+{
+    $selector  = 'q' . bin2hex(random_bytes(11));
+    $validator = bin2hex(random_bytes(32));
+    get_db()->prepare(
+        'INSERT INTO remember_tokens (user_id, selector, validator_hash, expires_at) VALUES (:uid, :sel, :vh, :exp)'
+    )->execute([
+        ':uid' => $userId, ':sel' => $selector, ':vh' => hash('sha256', $validator),
+        ':exp' => (new DateTime('+' . REMEMBER_DAYS . ' days'))->format('Y-m-d H:i:s'),
+    ]);
+    setcookie(QUICK_COOKIE, $selector . ':' . $validator, [
+        'expires'  => time() + REMEMBER_DAYS * 86400,
+        'path'     => BASE_URL !== '' ? BASE_URL . '/' : '/',
+        'secure'   => (getenv('APP_ENV') ?: 'production') === 'production',
+        'httponly' => true,
+        'samesite' => 'Strict',
+    ]);
+}
+
+function clear_quick_cookie(): void
+{
+    if (!empty($_COOKIE[QUICK_COOKIE])) {
+        $sel = explode(':', (string)$_COOKIE[QUICK_COOKIE], 2)[0];
+        if (str_starts_with($sel, 'q')) {
+            get_db()->prepare('DELETE FROM remember_tokens WHERE selector = :s')->execute([':s' => $sel]);
+        }
+    }
+    setcookie(QUICK_COOKIE, '', [
+        'expires'  => time() - 3600,
+        'path'     => BASE_URL !== '' ? BASE_URL . '/' : '/',
+        'secure'   => (getenv('APP_ENV') ?: 'production') === 'production',
+        'httponly' => true,
+        'samesite' => 'Strict',
+    ]);
+}
+
+/** The account this device's saved-password token belongs to (checked, not used up), or null. */
+function quick_token_user(): ?array
+{
+    $parts = explode(':', (string)($_COOKIE[QUICK_COOKIE] ?? ''), 2);
+    if (count($parts) !== 2 || !str_starts_with($parts[0], 'q')) {
+        return null;
+    }
+    $stmt = get_db()->prepare(
+        'SELECT rt.id AS token_id, rt.validator_hash, rt.expires_at,
+                u.id, u.username, u.emailid, u.usertype AS usertype_id, u.approval,
+                t.usertype AS usertype_label, t.level AS level
+         FROM remember_tokens rt
+         JOIN user u ON u.id = rt.user_id
+         JOIN user_types t ON t.id = u.usertype
+         WHERE rt.selector = :s LIMIT 1'
+    );
+    $stmt->execute([':s' => $parts[0]]);
+    $row = $stmt->fetch();
+    if (!$row || strtotime($row['expires_at']) < time() || $row['approval'] !== 'approved'
+        || !hash_equals($row['validator_hash'], hash('sha256', $parts[1]))) {
+        return null;
+    }
+    return $row;
+}
+
+/**
+ * Sign in with this device's saved-password token (login screen, password
+ * box left as filled in). $remember: keep "Remember me" for next time.
+ */
+function attempt_quick_login(string $username, bool $remember): bool
+{
+    $row = quick_token_user();
+    if ($row === null || strcasecmp($row['username'], $username) !== 0) {
+        return false;
+    }
+    $db = get_db();
+    $db->prepare('DELETE FROM remember_tokens WHERE id = :id')->execute([':id' => $row['token_id']]); // used up
+    $db->prepare('UPDATE user SET failed_attempts = 0, locked_until = NULL, last_login = NOW(), ipadd = :ip WHERE id = :id')
+       ->execute([':ip' => $_SERVER['REMOTE_ADDR'] ?? '', ':id' => $row['id']]);
+    session_regenerate_id(true);
+    $_SESSION['user'] = [
+        'id'             => $row['id'],
+        'username'       => $row['username'],
+        'emailid'        => (string)(decrypt_value($row['emailid']) ?? ''),
+        'usertype_id'    => (int)$row['usertype_id'],
+        'usertype_label' => $row['usertype_label'],
+        'level'          => (int)$row['level'],
+    ];
+    clear_quick_cookie();
+    if ($remember) {
+        issue_remember_token((int)$row['id']);
+        remember_login_id((string)$row['username']);
+    } else {
+        remember_login_id(null);
+    }
+    return true;
 }
 
 /** Revoke all remember-me tokens for a user (call on logout / password change). */
@@ -338,6 +448,7 @@ function attempt_login(string $username, string $password, bool $remember = fals
     } else {
         remember_login_id(null);
     }
+    clear_quick_cookie(); // signed in with the password: any saved-password token is done with
 
     return true;
 }
@@ -359,6 +470,11 @@ function logout(bool $forgetDevice = true): void
             revoke_remember_tokens((int)$user['id']);
         }
         clear_remember_cookie();
+        // Signed in with "Remember me" (login ID remembered for this
+        // account): fill the password in on the login screen next time.
+        if ($user !== null && strcasecmp(remembered_login_id(), (string)$user['username']) === 0) {
+            issue_quick_token((int)$user['id']);
+        }
     }
     $_SESSION = [];
     if (ini_get('session.use_cookies')) {

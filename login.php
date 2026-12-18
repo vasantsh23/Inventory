@@ -25,6 +25,12 @@ $rememberedId = remembered_login_id();
 $isPost = $_SERVER['REQUEST_METHOD'] === 'POST';
 $usernameValue = $isPost ? (string)($_POST['username'] ?? '') : $rememberedId;
 $rememberTicked = $isPost ? !empty($_POST['remember']) : $rememberedId !== '';
+// Saved password ("Remember me" at the last sign-in, then Log out): the
+// password box is shown filled in with a stand-in value — the real
+// password is never stored. Log In with it unchanged signs in with this
+// device's saved-password token (attempt_quick_login()).
+$quickUser = quick_token_user();
+$savedPw = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
@@ -32,10 +38,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         $username = trim((string)($_POST['username'] ?? ''));
         $password = (string)($_POST['password'] ?? '');
+        $quickPw = (string)($_SESSION['quick_pw'] ?? '');
+        unset($_SESSION['quick_pw']);
 
         if ($username === '' || $password === '') {
             $error = 'Please enter both your login ID and password.';
-        } elseif (attempt_login($username, $password, !empty($_POST['remember']))) {
+        } elseif (($quickPw !== '' && hash_equals($quickPw, $password))
+                ? attempt_quick_login($username, !empty($_POST['remember']))
+                : attempt_login($username, $password, !empty($_POST['remember']))) {
             $redirect = (string)($_SESSION['redirect_after_login'] ?? '');
             unset($_SESSION['redirect_after_login']);
             // Admins (and Super Admins) always start on their dashboard —
@@ -58,6 +68,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = 'Invalid login ID or password.';
         }
     }
+}
+
+// Fill in the saved password when this device has one for the login ID shown
+if ($quickUser !== null && ($usernameValue === '' || strcasecmp($usernameValue, $quickUser['username']) === 0)) {
+    $usernameValue = (string)$quickUser['username'];
+    $rememberTicked = $isPost ? $rememberTicked : true;
+    $savedPw = bin2hex(random_bytes(8)); // stand-in, valid for this form only
+    $_SESSION['quick_pw'] = $savedPw;
 }
 
 // The login screen always uses the default theme, not Admin → Theme Settings
@@ -83,7 +101,7 @@ require_once __DIR__ . '/includes/header.php';
             <label for="password">Password</label>
             <div class="password-field-wrap">
                 <input type="password" id="password" name="password" required autocomplete="current-password"
-                       <?= $usernameValue !== '' ? 'autofocus' : '' ?>>
+                       <?= $savedPw !== '' ? 'value="' . e($savedPw) . '" data-saved-password="1"' : ($usernameValue !== '' ? 'autofocus' : '') ?>>
                 <button type="button" class="password-toggle-btn" id="togglePassword" aria-label="Show password">
                     <svg id="eyeIcon" width="19" height="19" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                         <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -104,7 +122,7 @@ require_once __DIR__ . '/includes/header.php';
                 Remember me on this device for 30 days
             </label>
 
-            <button type="submit">Log In</button>
+            <button type="submit"<?= $savedPw !== '' ? ' autofocus' : '' ?>>Log In</button>
 
             <?php if (registration_enabled()): ?>
                 <div class="login-register">

@@ -893,6 +893,45 @@ function current_results_usertype(): ?array
  * (Rows that exist but are all inactive are not an error — that returns
  * [] and the pages show their usual "no columns configured" notice.)
  */
+/**
+ * Result columns for the mobile app: the viewer's user type's rows in
+ * `app_results` (Admin -> App Results). A user type with no rows there
+ * — or a server where sql/migration_app_results.sql hasn't been run
+ * yet — uses the website's `results` columns (get_results_columns()).
+ *
+ * @return array<int,array{label:string,field:string}>
+ * @throws ResultsConfigException as get_results_columns()
+ */
+function get_app_results_columns(): array
+{
+    $usertype = current_results_usertype();
+    if ($usertype === null) {
+        return get_results_columns(); // throws the usual message
+    }
+    $db = get_db();
+    try {
+        $existsStmt = $db->prepare('SELECT 1 FROM app_results WHERE usertype = :ut LIMIT 1');
+        $existsStmt->execute([':ut' => $usertype['id']]);
+        $hasRows = (bool)$existsStmt->fetchColumn();
+    } catch (PDOException $e) {
+        $hasRows = false; // app_results table not created yet
+    }
+    if (!$hasRows) {
+        return get_results_columns();
+    }
+
+    $validCols = get_maindata_columns();
+    $stmt = $db->prepare("SELECT colname, fldname FROM app_results WHERE usertype = :ut AND active = 'yes' ORDER BY orderid ASC");
+    $stmt->execute([':ut' => $usertype['id']]);
+    $out = [];
+    foreach ($stmt->fetchAll() as $row) {
+        if (in_array($row['fldname'], $validCols, true)) {
+            $out[] = ['label' => $row['colname'], 'field' => $row['fldname']];
+        }
+    }
+    return $out;
+}
+
 function get_results_columns(): array
 {
     $usertype = current_results_usertype();

@@ -34,6 +34,7 @@ const CRUD_TABLES = [
     'maindata'       => 'Main Data',
     'diamond_search' => 'Diamond Search Fields',
     'results'        => 'Results',
+    'app_results'    => 'App Results',
     'diamond_details' => 'Diamond Details',
     'adv_filter'      => 'Advanced Filter',
     'customer'        => 'Customers',
@@ -189,6 +190,19 @@ const CRUD_COLUMN_OVERRIDES = [
         'extract' => ['type' => 'select', 'label' => 'Extract (API CSV)', 'required' => true, 'options' => ['yes', 'no'],
                       'hint' => 'Yes = this column is included in the customer stock CSV (Admin > API). Only the Standard User rows are used for the CSV. Independent of Active.'],
         'orderid' => ['label' => 'Order Id', 'hint' => 'Controls display order — lower numbers appear first.'],
+    ],
+    'app_results' => [
+        'id'     => ['type' => 'readonly'],
+        'usertype' => ['type' => 'lookup', 'label' => 'User Type', 'required' => true,
+                       'lookup_table' => 'user_types', 'lookup_value' => 'id', 'lookup_display' => 'usertype',
+                       'hint' => 'Which user type sees this column on the mobile app\'s result cards. A user type with no rows here uses the website\'s Results columns instead.'],
+        'colname' => ['label' => 'Label', 'hint' => 'Text shown in front of the value on the app card, e.g. Carat.'],
+        'fldname' => ['type' => 'maindata_column_select', 'label' => 'Field', 'hint' => 'Which stock (Main Data) field this column shows.'],
+        'active' => ['type' => 'select', 'label' => 'Active', 'options' => ['yes', 'no'],
+                     'hint' => 'No = hidden in the app (the row is kept).'],
+        'orderid' => ['label' => 'Order Id', 'hint' => 'Controls display order on the card — lower numbers appear first.'],
+        'extract' => ['type' => 'hidden'],
+        'range'   => ['type' => 'hidden'],
     ],
     'diamond_details' => [
         'id'     => ['type' => 'readonly'],
@@ -375,6 +389,7 @@ const CRUD_COLUMN_OVERRIDES = [
  */
 const CRUD_LIST_FILTERS = [
     'results' => ['usertype'],
+    'app_results' => ['usertype'],
     'results_buttons' => ['page'],
 ];
 
@@ -384,6 +399,7 @@ const CRUD_LIST_FILTERS = [
  */
 const CRUD_LIST_ORDER = [
     'results' => '`usertype` ASC, `orderid` ASC, `id` ASC',
+    'app_results' => '`usertype` ASC, `orderid` ASC, `id` ASC',
     'buttons' => '`id` ASC',
     'results_buttons' => '`page` ASC, `orderid` ASC, `id` ASC',
 ];
@@ -413,6 +429,7 @@ const CRUD_LIST_COLUMNS = [
     'maindata'       => ['id', 'StockNo', 'Shape', 'Weight', 'Color', 'Clarity', 'CutGrade', 'Price', 'avail'],
     'diamond_search' => ['id', 'colname', 'fldname', 'active', 'range', 'orderid'],
     'results'        => ['id', 'usertype', 'colname', 'fldname', 'active', 'extract', 'orderid'],
+    'app_results'    => ['id', 'usertype', 'colname', 'fldname', 'active', 'orderid'],
     'diamond_details' => ['id', 'colname', 'fldname', 'data_type', 'active', 'orderid'],
     'adv_filter'      => ['id', 'colname', 'fldname', 'active', 'range', 'orderid'],
     'customer'        => ['custid', 'custnm', 'shortnm', 'email', 'address'],

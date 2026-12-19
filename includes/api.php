@@ -27,6 +27,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/functions.php';
 require_once __DIR__ . '/diamond_search_query.php';
+require_once __DIR__ . '/media_check.php'; // build_result_media_links_for_rows()
 
 const API_VERSION = 1;
 const API_MAX_BODY_BYTES = 256 * 1024;
@@ -192,7 +193,7 @@ function api_absolute_url(?string $pathOrUrl): ?string
 function api_results_columns(): array
 {
     try {
-        $columns = get_results_columns();
+        $columns = get_app_results_columns(); // Admin -> App Results (falls back to Results)
     } catch (ResultsConfigException $e) {
         api_error(409, $e->getMessage(), 'results_not_configured');
     }
@@ -232,8 +233,21 @@ function api_cell_value(array $row, string $field): string
     };
 }
 
-/** One maindata row as the app's result card. */
-function api_result_row(array $row, array $columns): array
+/**
+ * Result cards for a page of maindata rows, with media links checked the
+ * same way as the website's Results page (only links that really open).
+ */
+function api_result_rows(array $rows, array $columns): array
+{
+    $media = build_result_media_links_for_rows($rows);
+    return array_map(fn($r) => api_result_row($r, $columns, $media[(string)$r['id']] ?? null), $rows);
+}
+
+/**
+ * One maindata row as the app's result card.
+ * @param array|null $media one entry of build_result_media_links_for_rows()
+ */
+function api_result_row(array $row, array $columns, ?array $media = null): array
 {
     $headlineParts = [];
     foreach (['Shape', 'Weight', 'Color', 'Clarity'] as $f) {
@@ -261,7 +275,16 @@ function api_result_row(array $row, array $columns): array
         'headline'    => implode(' ', $headlineParts),
         'grades'      => implode(' · ', $gradeParts),
         'amount'      => $amount,
-        'certUrl'     => build_certificate_url($row['Lab'] ?? null, $row['CertificateNo'] ?? null, $row['StockNo'] ?? null, $row),
+        'certUrl'     => $media !== null
+            ? $media['cert']
+            : build_certificate_url($row['Lab'] ?? null, $row['CertificateNo'] ?? null, $row['StockNo'] ?? null, $row),
+        // Icons on the card; null = no such file for this stone.
+        'media'       => $media === null ? null : [
+            'image'     => $media['image'],
+            'view360'   => $media['video'],
+            'video'     => $media['infovideo'],
+            'handVideo' => $media['handvideo'],
+        ],
         'cells'       => array_map(fn($c) => api_cell_value($row, $c['field']), $columns),
     ];
 }
@@ -277,7 +300,7 @@ function api_rows_by_ids(array $ids, array $columns): array
         'SELECT ' . api_results_field_list($columns) . " FROM maindata WHERE id IN ($placeholders) ORDER BY " . build_rsetup_order_by()
     );
     $stmt->execute($ids);
-    return array_map(fn($r) => api_result_row($r, $columns), $stmt->fetchAll());
+    return api_result_rows($stmt->fetchAll(), $columns);
 }
 
 /** Logged-in user's email (the cart is keyed by it), or ''. */
